@@ -33,6 +33,6 @@ public class RobotConstants {
     public static double BLOCKER_CLOSED = 0.45;
 
     public static String FlowerName = "flowerIntake";
-    public static double POLLEN_DOWN = .1;
-    public static double POLLEN_UP = .1;
+    public static double Flower_DOWN = .1;
+    public static double Flower_UP = .1;
 }

@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subcomponents.Blocker;
+import org.firstinspires.ftc.teamcode.subcomponents.FlowerIntake;
 import org.firstinspires.ftc.teamcode.subcomponents.Intake;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
@@ -92,6 +93,7 @@ public class Blue2Tip extends LinearOpMode {
     );
     private final Blocker blocker = new Blocker();
     private final Intake intake = new Intake();
+    private final FlowerIntake flower = new FlowerIntake();
 
     private final ElapsedTime timer = new ElapsedTime();
     private String step = "INIT";
@@ -141,9 +143,12 @@ public class Blue2Tip extends LinearOpMode {
             step = "FLOWER";
             drive(line(shootPoseB, flowerApproachPose));
             intakeOn();
-            drive(line(flowerApproachPose, flowerPose));   // straight in, constant heading
+            drive(line(flowerApproachPose, flowerPose));
+            flower.setPosition(RobotConstants.Flower_DOWN);//flower servo needs to be put
+            // straight in, constant heading
             hold(FLOWER_INTAKE_TIME);                      // sit at the flower, intake running
             intakeOff();
+            flower.setPosition(RobotConstants.Flower_UP);
 
             // 5. back to the bottom shoot spot, shoot
             step = "SHOOT B AGAIN";

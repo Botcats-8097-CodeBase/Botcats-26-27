@@ -6,17 +6,17 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 
 public class FlowerIntake {
-    private Servo Flower;
+    private Servo FlowerIntake;
 
     public void init(HardwareMap hardwareMap) {
-        Flower = hardwareMap.get(Servo.class, RobotConstants.FlowerName);
+        FlowerIntake = hardwareMap.get(Servo.class, RobotConstants.FlowerName);
     }
 
     public void setPosition(double position) {
-        Flower.setPosition(position);
+        FlowerIntake.setPosition(position);
     }
 
     public double getPosition() {
-        return Flower.getPosition();
+        return FlowerIntake.getPosition();
     }
 }
