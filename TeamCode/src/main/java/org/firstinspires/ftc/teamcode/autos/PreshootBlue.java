@@ -41,6 +41,15 @@ public class PreshootBlue extends LinearOpMode {
     private final Pose path1Control2 =
             poseFactory.of(144 - 32.5866, 144 - 85.8278, 0);
 
+    //private final Pose garden =
+            //poseFactory.of()//Coord of garden, need 3 paths)
+    //private final Pose flower1 =
+            //poseFactory.of()//Coord of flower1//, need 2 paths)
+    //private final Pose Secondshoot =
+            //poseFactory.of(144 - 54.5, 144 - 136.5, 90);
+    // may need 3 paths
+    //Need to add limelight code to see the april tags before shooting
+    //Flower intake servo code
     // Shooter hardware
     private final VelocityMotor flywheel = new VelocityMotor(
             RobotConstants.tunedController,
@@ -216,15 +225,15 @@ public class PreshootBlue extends LinearOpMode {
         flywheel.stop();
     }
 
-    // Parking path
-//    public Path path1() {
-//        return Paths.curve(
-//                start,
-//                path1Control1,
-//                path1Control2,
-//                path1
-//        ).heading(Interpolator.constant(Math.toRadians(90)));
-//    }
+     //Parking path
+    public Path path1() {
+        return Paths.curve(
+                start,
+                path1Control1,
+                path1Control2,
+                path1
+        ).heading(Interpolator.constant(Math.toRadians(90)));
+    }
 
     public Path path1() {
             return Paths.curve(

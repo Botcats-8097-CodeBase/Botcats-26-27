@@ -31,4 +31,8 @@ public class RobotConstants {
     public static String blockerName = "blockerName";
     public static double BLOCKER_OPEN = 0.675;
     public static double BLOCKER_CLOSED = 0.45;
+
+    public static String FlowerName = "flowerIntake";
+    public static double Flower_DOWN = .1;
+    public static double Flower_UP = .1;
 }
