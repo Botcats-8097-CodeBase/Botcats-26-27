@@ -22,6 +22,7 @@ import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.TylerMath;
 import org.firstinspires.ftc.teamcode.utils.Vector2D;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
+import org.firstinspires.ftc.teamcode.utils.VelocityTuner;
 
 import java.util.List;
 
@@ -37,6 +38,8 @@ public class TeleOpTest extends OpMode {
 
     Odometry odometry = new Odometry();
     Limelight limelight = new Limelight();
+
+    VelocityTuner flywheelVelocity = new VelocityTuner(2450, 10);
 
     Shooter shooter = new Shooter(
             new VelocityMotor(RobotConstants.tunedController, RobotConstants.dataFilterValue),
@@ -60,7 +63,7 @@ public class TeleOpTest extends OpMode {
     double coefficient;
 
     double intakeSpeed = 0;
-    double targVel = 2850;
+    double targVel = 2450;
 
     int targ1;
     int targ2;
@@ -171,7 +174,12 @@ public class TeleOpTest extends OpMode {
         Vector2D move = new Vector2D(gamepad1.left_stick_x, -gamepad1.left_stick_y).rotateVector(-Math.toRadians(yaw - yawOffset));
         //set shooter
         shooter.toggleMode(gamepad1.backWasPressed());
-        shooter.control(2450, gamepad1.a);
+        if (odometry.side()) {
+            targVel = flywheelVelocity.getVelocity(limelight, targ2);
+        } else {
+            targVel = flywheelVelocity.getVelocity(limelight, targ1);
+        }
+        shooter.control(targVel, gamepad1.a);
 
         double rotation = gamepad1.right_stick_x;
 
@@ -205,6 +213,8 @@ public class TeleOpTest extends OpMode {
         pTelemetry.addData("tx", shooter.getTx(odometry.side()));
         pTelemetry.addData("intakeSpeed", intakeSpeed);
         pTelemetry.addData("shooterPower", shooter.getAppliedPower());
+        pTelemetry.addData("DistanceClose", limelight.tagDistance(targ1));
+        pTelemetry.addData("DistanceFar", limelight.tagDistance(targ2));
 
         pTelemetry.update();
     }
