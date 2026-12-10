@@ -235,15 +235,6 @@ public class PreshootBlue extends LinearOpMode {
         ).heading(Interpolator.constant(Math.toRadians(90)));
     }
 
-    public Path path1() {
-            return Paths.curve(
-                    start,
-                    path1Control1,
-                    path1Control2,
-                    path1
-            ).linear(start, path1);
-        }
-
     private void savePoseToBlackboard() {
         Pose pose = follower.pose();
 

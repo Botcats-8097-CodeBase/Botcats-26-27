@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subcomponents.Blocker;
-import org.firstinspires.ftc.teamcode.subcomponents.FlowerIntake;
+// import org.firstinspires.ftc.teamcode.subcomponents.FlowerIntake;
 import org.firstinspires.ftc.teamcode.subcomponents.Intake;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
@@ -22,9 +22,9 @@ import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 
  * Sequence:
  *   1. Shoot preload from the start spot at the top (shoot spot A, upper hive).
- *   2. Drive along the top wall into the garden while intaking, collect the 4 pollen.
+ *   2. Sweep along the top wall through the Garden with the intake running.
  *   3. Drive to the opposite (bottom) side and shoot into the lower hive (shoot spot B).
- *   4. Drive to the flower (between blue loading zone and red garden), intake.
+ *   4. Line up with the flower, drive in and intake, then back out.
  *   5. Drive back to the bottom shoot spot B and shoot.
  *   6. Park in the blue loading zone.
 
@@ -48,9 +48,9 @@ public class Blue2Tip extends LinearOpMode {
     private final Pose startPose       = poseFactory.of(144 - 54.5, 144 - 7.5, -90);
     private final Pose shootPoseA      = startPose;
 
-    // Garden (top-right, balls along the top wall at x ~133-143, y ~142). Drive +x along the wall.
-    private final Pose gardenStartPose = poseFactory.of(121, 133, 0);    // front just before first pollen
-    private final Pose gardenEndPose   = poseFactory.of(132, 133, 0);    // front touching right wall, row swept
+    // Sweep along the top wall through the Garden's Pollen row.
+    private final Pose gardenStartPose = poseFactory.of(105, 140, 0);
+    private final Pose gardenEndPose = poseFactory.of(140, 140, 0);
 
     // Garden end -> shoot B: down the east side of the field, around the center structure.
     // Keeps the robot's half-size (10-11 in) plus a 6 in turning allowance from the structure
@@ -61,12 +61,13 @@ public class Blue2Tip extends LinearOpMode {
     // Shoot spot B: bottom of the field, facing +y at the lower hive. Used for both bottom shots.
     private final Pose shootPoseB      = poseFactory.of(84, 11, 90);
 
-    // Bottom flower on the wall at ~(95, 3); it can only be reached from its front (+y side).
-    // Approach pose is straight in front of it (clear of the flower and the lower hive at
-    // y 47+). Same heading as flowerPose, so the last move is a straight line in along -y
-    // and the exit is the same line back out.
-    private final Pose flowerApproachPose = poseFactory.of(95, 28, 90);
-    private final Pose flowerPose      = poseFactory.of(95, 12, 90);   // touching the flower
+    // Move away from the wall before turning to face the Flower.
+    private final Pose flowerTurnPose = poseFactory.of(84, 28, 90);
+    private final Pose flowerApproachPose = poseFactory.of(95, 28, -90);
+
+    // Stay lined up with the Flower while pulling in and backing out 6 inches.
+    private final Pose flowerPose = poseFactory.of(95, 12, -90);
+    private final Pose flowerRetreatPose = poseFactory.of(95, 18, -90);
 
     // Blue loading zone x 132-144, y 25-47.5. Robot (20 deep) can't fully fit in the 12 in
     // depth: center is 11 in from the right wall so it overlaps the zone - check the rules.
@@ -84,7 +85,7 @@ public class Blue2Tip extends LinearOpMode {
     private static final double SPINUP_TIMEOUT = 5.0;
     private static final double DRIVE_TIMEOUT = 8.0;
     private static final double INTAKE_POWER = 1.0;
-    private static final double FLOWER_INTAKE_TIME = 3.0;   // seconds to intake at the flower
+    private static final double FLOWER_INTAKE_TIME = 2.0;
 
     // ---------------------------------------------------------------- hardware
     private final VelocityMotor flywheel = new VelocityMotor(
@@ -93,7 +94,7 @@ public class Blue2Tip extends LinearOpMode {
     );
     private final Blocker blocker = new Blocker();
     private final Intake intake = new Intake();
-    private final FlowerIntake flower = new FlowerIntake();
+    // private final FlowerIntake flower = new FlowerIntake();
 
     private final ElapsedTime timer = new ElapsedTime();
     private String step = "INIT";
@@ -112,6 +113,10 @@ public class Blue2Tip extends LinearOpMode {
         blocker.init(hardwareMap);
         intake.init(hardwareMap);
 
+        // Flower servo setup is disabled for this auto.
+        // flower.init(hardwareMap);
+        // flower.setPosition(RobotConstants.Flower_UP);
+
         blocker.setPosition(RobotConstants.BLOCKER_CLOSED);
         intake.setIntakeMotor(0);
         flywheel.stop();
@@ -127,11 +132,13 @@ public class Blue2Tip extends LinearOpMode {
             step = "SHOOT PRELOAD";
             shoot(VELOCITY_A);
 
-            // 2. garden: along the top wall, intake while sweeping the 4 pollen
+            // 2. Sweep along the top wall with the intake running.
             step = "GARDEN";
             drive(line(shootPoseA, gardenStartPose));
             intakeOn();
-            drive(line(gardenStartPose, gardenEndPose));
+            drive(line(gardenStartPose, gardenEndPose)
+                    .with(Constants.foresightConfig.maxPathSpeed.at(0.75)));
+            hold(1.5);
             intakeOff();
 
             // 3. opposite (bottom) side, shoot into the lower hive
@@ -139,20 +146,25 @@ public class Blue2Tip extends LinearOpMode {
             driveThrough(gardenEndPose, gardenToBVia1, gardenToBVia2, shootPoseB);
             shoot(VELOCITY_B);
 
-            // 4. flower: intake
-            step = "FLOWER";
-            drive(line(shootPoseB, flowerApproachPose));
-            intakeOn();
+            // 4. Line up before driving under the Flower.
+            step = "FLOWER APPROACH";
+            driveThrough(shootPoseB, flowerTurnPose, flowerApproachPose);
+            // flower.setPosition(RobotConstants.Flower_DOWN);
             drive(line(flowerApproachPose, flowerPose));
-            flower.setPosition(RobotConstants.Flower_DOWN);//flower servo needs to be put
-            // straight in, constant heading
-            hold(FLOWER_INTAKE_TIME);                      // sit at the flower, intake running
-            intakeOff();
-            flower.setPosition(RobotConstants.Flower_UP);
 
-            // 5. back to the bottom shoot spot, shoot
+            step = "FLOWER INTAKE";
+            intakeOn();
+            hold(FLOWER_INTAKE_TIME);
+            intakeOff();
+
+            // Back out of the Flower.
+            step = "FLOWER RETREAT";
+            drive(line(flowerPose, flowerRetreatPose));
+            // flower.setPosition(RobotConstants.Flower_UP);
+
+            // 5. Back up to the approach pose before turning toward shot B.
             step = "SHOOT B AGAIN";
-            driveThrough(flowerPose, flowerApproachPose, shootPoseB);   // straight back out first
+            driveThrough(flowerRetreatPose, flowerApproachPose, flowerTurnPose, shootPoseB);
             shoot(VELOCITY_B);
 
             // 6. park in blue loading zone
@@ -175,8 +187,9 @@ public class Blue2Tip extends LinearOpMode {
         intake.setIntakeMotor(0);
     }
 
-    /** Follow a path and block until it finishes (or times out). */
+    /** Follow a path and block until it finishes or times out. */
     private void drive(Path path) {
+        if (!opModeIsActive()) return;
         follower.follow(path);
         timer.reset();
         do {

@@ -39,7 +39,7 @@ public class TeleOpTest extends OpMode {
     Odometry odometry = new Odometry();
     Limelight limelight = new Limelight();
 
-    VelocityTuner flywheelVelocity = new VelocityTuner(2450, 10);
+    VelocityTuner flywheelVelocity = new VelocityTuner(2000, 10);
 
     Shooter shooter = new Shooter(
             new VelocityMotor(RobotConstants.tunedController, RobotConstants.dataFilterValue),

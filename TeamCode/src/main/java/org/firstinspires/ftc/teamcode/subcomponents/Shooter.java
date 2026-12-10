@@ -4,13 +4,11 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.utils.Limelight;
-import org.firstinspires.ftc.teamcode.utils.PIDController;
+import org.firstinspires.ftc.teamcode.utils.LimelightAim;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
-import org.firstinspires.ftc.teamcode.utils.TylerMath;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagCanvasAnnotator;
 
@@ -28,9 +26,7 @@ public class Shooter {
     private State state = State.IDLE;
     private Mode mode = Mode.HOLD_TO_SPIN;
 
-    private ElapsedTime dt = new ElapsedTime();
-
-    private final PIDController turnToPID = RobotConstants.turnToGoalController;
+    private final LimelightAim limelightAim = new LimelightAim();
     private final VelocityMotor flywheel;
     private final Blocker blocker;
     private final Intake intake;
@@ -154,17 +150,7 @@ public class Shooter {
     }
 
     public double aim(boolean closeOrFar) {
-        double targX = getTx(closeOrFar);
-
-        if (!Double.isFinite(targX)) {
-            resetAim();
-            return 0;
-        }
-
-        double elapsed = Math.max(dt.seconds(), 0.001);
-        dt.reset();
-
-        return TylerMath.clamp(turnToPID.update(targX, elapsed), -1, 1);
+        return limelightAim.update(getTx(closeOrFar));
     }
 
     public boolean shouldAim() {
@@ -175,8 +161,7 @@ public class Shooter {
     }
 
     public void resetAim() {
-        turnToPID.reset();
-        dt.reset();
+        limelightAim.reset();
     }
 
     public void update() {
