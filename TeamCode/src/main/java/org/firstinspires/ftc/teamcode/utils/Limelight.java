@@ -59,6 +59,11 @@ public class Limelight {
         return Double.NaN;
     }
 
+    public boolean hasVisibleAprilTag() {
+        LLResult result = limelight.getLatestResult();
+        return result != null && result.isValid() && !result.getFiducialResults().isEmpty();
+    }
+
     public double tagDistance(int tagID) {
         LLResult result = limelight.getLatestResult();
         if (result != null && result.isValid()) {

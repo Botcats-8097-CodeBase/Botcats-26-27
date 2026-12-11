@@ -196,7 +196,7 @@ public class TeleOpTest extends OpMode {
         shooter.setIntake(gamepad1.right_bumper, gamepad1.left_bumper);
         shooter.update();
 
-        odometry.updateControl(gamepad1.left_stick_x, gamepad1.left_stick_y, rotation);
+        odometry.updateControl(gamepad1.left_stick_x, gamepad1.left_stick_y, rotation, isRed);
 
 
         pTelemetry.addData("goalDist", shooter.goalDist(isRed));

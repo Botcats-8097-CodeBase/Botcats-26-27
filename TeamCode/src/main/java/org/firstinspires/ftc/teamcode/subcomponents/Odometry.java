@@ -46,14 +46,16 @@ public class Odometry {
         follower.setHeading(pose.getHeading(AngleUnit.RADIANS));
     }
 
-    public void updateControl(double leftStickX, double leftStickY, double rightStickX) {
+    public void updateControl(double leftStickX, double leftStickY, double rightStickX, boolean isRed) {
+        double offset = isRed ? 135 : 0;
+
         ManualDrive.driveOrHold(
                 follower,
                 ManualDrive.fieldCentric(
-                        -leftStickY,
+                        leftStickY,
                         leftStickX,
-                        rightStickX,
-                        follower.pose().heading()
+                        -rightStickX,
+                        follower.pose().heading() + offset
                 )
         );
 

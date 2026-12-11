@@ -49,25 +49,25 @@ public class Blue2Tip extends LinearOpMode {
     private final Pose shootPoseA      = startPose;
 
     // Sweep along the top wall through the Garden's Pollen row.
-    private final Pose gardenStartPose = poseFactory.of(105, 140, 0);
-    private final Pose gardenEndPose = poseFactory.of(140, 140, 0);
+    private final Pose gardenStartPose = poseFactory.of(105, 135, 20);
+    private final Pose gardenEndPose = poseFactory.of(132, 135, 20);
 
     // Garden end -> shoot B: down the east side of the field, around the center structure.
     // Keeps the robot's half-size (10-11 in) plus a 6 in turning allowance from the structure
     // (edge 96.5 + 11 + 6 = x 114).
     private final Pose gardenToBVia1   = poseFactory.of(114, 118, 0);    // above the structure (y 98-)
-    private final Pose gardenToBVia2   = poseFactory.of(114, 36, 90);    // below the lower hive (y 47+)
-
+    private final Pose gardenToBVia2   = poseFactory.of(114, 40, 90);// below the lower hive (y 47+)
+    private final Pose gardenToBVia3   = poseFactory.of(96, 30, 90);
     // Shoot spot B: bottom of the field, facing +y at the lower hive. Used for both bottom shots.
-    private final Pose shootPoseB      = poseFactory.of(84, 11, 90);
+    private final Pose shootPoseB      = poseFactory.of(84, 14, 90);
 
     // Move away from the wall before turning to face the Flower.
     private final Pose flowerTurnPose = poseFactory.of(84, 28, 90);
     private final Pose flowerApproachPose = poseFactory.of(95, 28, -90);
 
     // Stay lined up with the Flower while pulling in and backing out 6 inches.
-    private final Pose flowerPose = poseFactory.of(95, 12, -90);
-    private final Pose flowerRetreatPose = poseFactory.of(95, 18, -90);
+    private final Pose flowerPose = poseFactory.of(95, 18, -90);
+    private final Pose flowerRetreatPose = poseFactory.of(95, 24, -90);
 
     // Blue loading zone x 132-144, y 25-47.5. Robot (20 deep) can't fully fit in the 12 in
     // depth: center is 11 in from the right wall so it overlaps the zone - check the rules.
@@ -83,7 +83,7 @@ public class Blue2Tip extends LinearOpMode {
 
     private static final double FEED_TIME = 3.0;
     private static final double SPINUP_TIMEOUT = 5.0;
-    private static final double DRIVE_TIMEOUT = 8.0;
+    private static final double DRIVE_TIMEOUT = 5.0;
     private static final double INTAKE_POWER = 1.0;
     private static final double FLOWER_INTAKE_TIME = 2.0;
 
@@ -137,13 +137,12 @@ public class Blue2Tip extends LinearOpMode {
             drive(line(shootPoseA, gardenStartPose));
             intakeOn();
             drive(line(gardenStartPose, gardenEndPose)
-                    .with(Constants.foresightConfig.maxPathSpeed.at(0.75)));
-            hold(1.5);
+                    .with(Constants.foresightConfig.maxPathSpeed.at(0.30)));
             intakeOff();
 
             // 3. opposite (bottom) side, shoot into the lower hive
             step = "SHOOT B";
-            driveThrough(gardenEndPose, gardenToBVia1, gardenToBVia2, shootPoseB);
+            driveThrough(gardenEndPose, gardenToBVia1, gardenToBVia2, gardenToBVia3, shootPoseB);
             shoot(VELOCITY_B);
 
             // 4. Line up before driving under the Flower.
@@ -164,7 +163,9 @@ public class Blue2Tip extends LinearOpMode {
 
             // 5. Back up to the approach pose before turning toward shot B.
             step = "SHOOT B AGAIN";
-            driveThrough(flowerRetreatPose, flowerApproachPose, flowerTurnPose, shootPoseB);
+            drive(line(flowerRetreatPose, flowerApproachPose));
+            drive(flowerReturnTurn());
+            drive(line(flowerTurnPose, shootPoseB));
             shoot(VELOCITY_B);
 
             // 6. park in blue loading zone
@@ -257,7 +258,7 @@ public class Blue2Tip extends LinearOpMode {
         }
     }
 
-    /** Drive straight lines through each consecutive pair of poses, stopping at each waypoint. */
+    /** Follow each straight segment separately, stopping at each waypoint. */
     private void driveThrough(Pose... route) {
         for (int i = 0; i < route.length - 1 && opModeIsActive(); i++) {
             drive(line(route[i], route[i + 1]));
@@ -267,6 +268,19 @@ public class Blue2Tip extends LinearOpMode {
     /** Straight line, heading interpolated from -> to. */
     private Path line(Pose from, Pose to) {
         return Paths.line(from, to).linear(from, to);
+    }
+
+    private Path flowerReturnTurn() {
+        double startHeading = flowerApproachPose.heading();
+        double headingChange = flowerTurnPose.heading() - startHeading;
+
+        // Ease into and out of the half-turn while staying clear of the bottom wall.
+        return Paths.line(flowerApproachPose, flowerTurnPose)
+                .heading((curve, progress) -> {
+                    double eased = progress * progress * (3 - 2 * progress);
+                    return startHeading + headingChange * eased;
+                })
+                .with(Constants.foresightConfig.maxPathSpeed.at(0.35));
     }
 
     private void savePoseToBlackboard() {

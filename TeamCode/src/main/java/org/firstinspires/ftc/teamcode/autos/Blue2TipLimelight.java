@@ -51,23 +51,24 @@ public class Blue2TipLimelight extends LinearOpMode {
     private final Pose shootPoseA      = startPose;
 
     // Garden (top-right, balls along the top wall at x ~133-143, y ~142). Drive +x along the wall.
-    private final Pose gardenStartPose = poseFactory.of(115, 144-9, 0);    // front just before first pollen
-    private final Pose gardenEndPose   = poseFactory.of(132, 144-9, 0);    // front touching right wall, row swept
+    private final Pose gardenStartPose = poseFactory.of(105, 135, 20);    // front just before first pollen
+    private final Pose gardenEndPose   = poseFactory.of(132, 135, 20);    // front touching right wall, row swept
 
     // Leave the Garden wall before turning back toward the upper Hive cell.
-    private final Pose gardenExitPose = poseFactory.of(114, 118, 0);
-    private final Pose shotAApproachPose = poseFactory.of(89.5, 118, -90);
+//    private final Pose gardenExitPose = poseFactory.of(114, 118, 0);
+    private final Pose shotAApproachPose = poseFactory.of(89.5, 130, -90);
 
     // Shoot spot B: bottom of the field, facing +y at the lower hive. Used for both bottom shots.
-    private final Pose shootPoseB      = poseFactory.of(84, 11, 90);
+    private final Pose shootPoseB      = poseFactory.of(84, 14, 90);
 
     // Move away from the wall before turning to face the Flower.
     private final Pose flowerTurnPose = poseFactory.of(84, 28, 90);
     private final Pose flowerApproachPose = poseFactory.of(95, 28, -90);
+    private final Pose hiveCrossingPose = poseFactory.of(72, 28, -90);
 
     // Stay lined up with the Flower while pulling in and backing out 6 inches.
-    private final Pose flowerPose = poseFactory.of(95, 12, -90);
-    private final Pose flowerRetreatPose = poseFactory.of(95, 18, -90);
+    private final Pose flowerPose = poseFactory.of(95, 18, -90);
+    private final Pose flowerRetreatPose = poseFactory.of(95, 24, -90);
 
     // Blue loading zone x 132-144, y 25-47.5. Robot (20 deep) can't fully fit in the 12 in
     // depth: center is 11 in from the right wall so it overlaps the zone - check the rules.
@@ -98,7 +99,7 @@ public class Blue2TipLimelight extends LinearOpMode {
     );
     private final Blocker blocker = new Blocker();
     private final Intake intake = new Intake();
-    private final FlowerIntake flower = new FlowerIntake();
+//    private final FlowerIntake flower = new FlowerIntake();
     private final Limelight limelight = new Limelight();
     private final LimelightAim limelightAim = new LimelightAim();
 
@@ -121,8 +122,8 @@ public class Blue2TipLimelight extends LinearOpMode {
         limelight.init(hardwareMap);
 
         // Map the Flower intake servo before the FLOWER step commands it.
-        flower.init(hardwareMap);
-        flower.setPosition(RobotConstants.Flower_UP);
+//        flower.init(hardwareMap);
+//        flower.setPosition(RobotConstants.Flower_UP);
 
         blocker.setPosition(RobotConstants.BLOCKER_CLOSED);
         intake.setIntakeMotor(0);
@@ -151,7 +152,7 @@ public class Blue2TipLimelight extends LinearOpMode {
 
             // 3. Return to shot A and look for the blue Hive tag for this side.
             step = "CHECK SHOT A TAG";
-            driveThrough(gardenEndPose, gardenExitPose, shotAApproachPose, shootPoseA);
+            driveThrough(gardenEndPose, shotAApproachPose, shootPoseA);
             boolean tagVisible = waitForShotATag();
             if (isStopRequested()) return;
             if (tagVisible) {
@@ -159,18 +160,23 @@ public class Blue2TipLimelight extends LinearOpMode {
                 shoot(VELOCITY_A, SHOT_A_TAG_ID);
             }
 
-            step = "CROSS TO FLOWER APPROACH";
-            drive(line(shootPoseA, flowerApproachPose));
-            if (!tagVisible) {
+            step = "CROSS TO B SIDE";
+            drive(line(follower.pose(), hiveCrossingPose));
+            if (tagVisible) {
+                step = "FLOWER LINEUP";
+                drive(line(hiveCrossingPose, flowerApproachPose));
+            } else {
                 step = "SHOOT GARDEN POLLEN AT B";
-                drive(line(flowerApproachPose, shootPoseB));
+                drive(line(hiveCrossingPose, shootPoseB));
                 shoot(VELOCITY_B, SHOT_B_TAG_ID);
-                driveThrough(shootPoseB, flowerTurnPose, flowerApproachPose);
+
+                step = "FLOWER LINEUP";
+                driveThrough(follower.pose(), flowerTurnPose, flowerApproachPose);
             }
 
-            // 4. Line up and lower the servo before driving under the Flower.
+            // 4. Both routes are lined up for the straight drive under the Flower.
             step = "FLOWER APPROACH";
-            flower.setPosition(RobotConstants.Flower_DOWN);
+//            flower.setPosition(RobotConstants.Flower_DOWN);
             drive(line(flowerApproachPose, flowerPose));
 
             step = "FLOWER INTAKE";
@@ -181,7 +187,7 @@ public class Blue2TipLimelight extends LinearOpMode {
             // Back out with the servo down, then raise it once clear of the Flower.
             step = "FLOWER RETREAT";
             drive(line(flowerPose, flowerRetreatPose));
-            flower.setPosition(RobotConstants.Flower_UP);
+//            flower.setPosition(RobotConstants.Flower_UP);
 
             // 5. Back up to the approach pose before turning toward shot B.
             step = "SHOOT B AGAIN";
@@ -293,6 +299,8 @@ public class Blue2TipLimelight extends LinearOpMode {
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
+        telemetry.addData("targClose", limelight.tagDistance(SHOT_B_TAG_ID));
+        telemetry.addData("targFar", limelight.tagDistance(SHOT_B_TAG_ID));
         telemetry.update();
 
         idle();
@@ -317,7 +325,7 @@ public class Blue2TipLimelight extends LinearOpMode {
         }
     }
 
-    /** Drive straight lines through each consecutive pair of poses, stopping at each waypoint. */
+    /** Follow each straight segment separately, stopping at each waypoint. */
     private void driveThrough(Pose... route) {
         for (int i = 0; i < route.length - 1 && opModeIsActive(); i++) {
             drive(line(route[i], route[i + 1]));
