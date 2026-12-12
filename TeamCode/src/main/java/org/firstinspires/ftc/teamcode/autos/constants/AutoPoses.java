@@ -8,7 +8,7 @@ public final class AutoPoses {
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
     // Blue shooting and Garden
-    public static final Pose BLUE_SHOT_A = poseFactory.of(144 - 54.5, 144 - 7.5, -90);
+    public static final Pose BLUE_SHOT_A = poseFactory.of(89.5, 136.5, -90);
     public static final Pose BLUE_GARDEN_START = poseFactory.of(105, 135, 20);
     public static final Pose BLUE_GARDEN_END = poseFactory.of(132, 135, 20);
     public static final Pose BLUE_GARDEN_TO_B_VIA_1 = poseFactory.of(114, 118, 0);
@@ -24,7 +24,7 @@ public final class AutoPoses {
     public static final Pose BLUE_BOTTOM_FLOWER_APPROACH = poseFactory.of(95, 28, -90);
     public static final Pose BLUE_BOTTOM_FLOWER_PICKUP = poseFactory.of(95, 18, -90);
     public static final Pose BLUE_BOTTOM_FLOWER_RETREAT = poseFactory.of(95, 24, -90);
-    public static final Pose BLUE_LOADING_ZONE = poseFactory.of(133, 36, 90);
+    public static final Pose BLUE_LOADING_ZONE = poseFactory.of(133, 44, 90);
     public static final Pose BLUE_LOADING_VIA = poseFactory.of(114, 36, 90);
     public static final Pose BLUE_FAR_LOADING_ZONE = poseFactory.of(133, 44, 90);
     public static final Pose BLUE_EAST_FLOWER_APPROACH = poseFactory.of(114, 96, 0);
@@ -51,24 +51,24 @@ public final class AutoPoses {
     public static final Pose RED_WEST_FLOWER_PICKUP = rotateToRed(BLUE_EAST_FLOWER_PICKUP);
 
     // Park and Preshoot paths
-    public static final Pose PARK_BLUE_START = poseFactory.of(84.027, 7.636, 90);
-    public static final Pose PARK_BLUE_END = poseFactory.of(130.0714, 23.4424, 180);
-    public static final Pose PARK_BLUE_CONTROL = poseFactory.of(78.8461, 34.2909, 0);
-    public static final Pose PARK_RED_START = poseFactory.of(59.8219, 136.4875, -90);
-    public static final Pose PARK_RED_END = poseFactory.of(10.6836, 120.445, 0);
-    public static final Pose PARK_RED_CONTROL = poseFactory.of(62.8881, 111.2111, 0);
-    public static final Pose PRESHOOT_BLUE_END = poseFactory.of(144 - 12.1395, 144 - 95.6939 + 4, 0);
-    public static final Pose PRESHOOT_BLUE_CONTROL_1 = poseFactory.of(144 - 2.5663, 144 - 14.9063, 0);
-    public static final Pose PRESHOOT_BLUE_CONTROL_2 = poseFactory.of(144 - 32.5866, 144 - 85.8278, 0);
+    public static final Pose PARK_BLUE_START = poseFactory.of(84, 7.5, 90);
+    public static final Pose PARK_BLUE_END = poseFactory.of(130, 23.5, 180);
+    public static final Pose PARK_BLUE_CONTROL = poseFactory.of(79, 34.5, 0);
+    public static final Pose PARK_RED_START = poseFactory.of(60, 136.5, -90);
+    public static final Pose PARK_RED_END = poseFactory.of(10.5, 120.5, 0);
+    public static final Pose PARK_RED_CONTROL = poseFactory.of(63, 111, 0);
+    public static final Pose PRESHOOT_BLUE_END = poseFactory.of(132, 52.5, 0);
+    public static final Pose PRESHOOT_BLUE_CONTROL_1 = poseFactory.of(141.5, 129, 0);
+    public static final Pose PRESHOOT_BLUE_CONTROL_2 = poseFactory.of(111.5, 58, 0);
     public static final Pose PRESHOOT_RED_START = poseFactory.of(54.5, 7.5, 90);
-    public static final Pose PRESHOOT_RED_END = poseFactory.of(12.1395, 95.6939 - 4, 0);
-    public static final Pose PRESHOOT_RED_CONTROL_1 = poseFactory.of(2.5663, 14.9063, 0);
-    public static final Pose PRESHOOT_RED_CONTROL_2 = poseFactory.of(32.5866, 85.8278, 0);
+    public static final Pose PRESHOOT_RED_END = poseFactory.of(12, 91.5, 0);
+    public static final Pose PRESHOOT_RED_CONTROL_1 = poseFactory.of(2.5, 15, 0);
+    public static final Pose PRESHOOT_RED_CONTROL_2 = poseFactory.of(32.5, 86, 0);
 
     // Path test
-    public static final Pose AUTO_TEST_START = poseFactory.of(30.8849, 8.182, 90);
-    public static final Pose AUTO_TEST_WAYPOINT = poseFactory.of(30.8849, 24.3524, 90);
-    public static final Pose AUTO_TEST_END = poseFactory.of(10.4198, 82.4364, 109.4092);
+    public static final Pose AUTO_TEST_START = poseFactory.of(31, 8, 90);
+    public static final Pose AUTO_TEST_WAYPOINT = poseFactory.of(31, 24.5, 90);
+    public static final Pose AUTO_TEST_END = poseFactory.of(10.5, 82.5, 109.4092);
 
     private static Pose rotateToRed(Pose bluePose) {
         return new Pose(144 - bluePose.x(), 144 - bluePose.y(),
