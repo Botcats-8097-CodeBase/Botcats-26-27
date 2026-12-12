@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.autos;
 
 import com.pedropathing.api.Paths;
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -11,25 +10,18 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.autos.constants.AutoPoses;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subcomponents.Blocker;
 import org.firstinspires.ftc.teamcode.subcomponents.Intake;
 import org.firstinspires.ftc.teamcode.utils.Limelight;
-import org.firstinspires.ftc.teamcode.utils.LimelightAim;
+import org.firstinspires.ftc.teamcode.autos.utils.LimelightAim;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 
 /** Starts at shot B and waits for the partner to tip the Hive. */
 @Autonomous(name = "BlueAllianceClose", group = "Autonomous")
 public class BlueAllianceClose extends LinearOpMode {
-    private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose shootPoseB = poseFactory.of(84, 14, 90);
-    private final Pose flowerTurnPose = poseFactory.of(84, 28, 90);
-    private final Pose flowerApproachPose = poseFactory.of(95, 28, -90);
-    private final Pose flowerPose = poseFactory.of(95, 18, -90);
-    private final Pose flowerRetreatPose = poseFactory.of(95, 24, -90);
-    private final Pose toLoadingVia = poseFactory.of(114, 36, 90);
-    private final Pose loadingZonePose = poseFactory.of(133, 36, 90);
 
     private static final int SHOT_B_TAG_ID = 40;
     private static final double PARK_DEADLINE = 23.0;
@@ -58,7 +50,7 @@ public class BlueAllianceClose extends LinearOpMode {
     @Override
     public void runOpMode() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(shootPoseB);
+        follower.setPose(AutoPoses.BLUE_SHOT_B);
         flywheel.init(hardwareMap, RobotConstants.pollenSpinnerName,
                 RobotConstants.pollenSpinnerDirection);
         blocker.init(hardwareMap);
@@ -79,7 +71,7 @@ public class BlueAllianceClose extends LinearOpMode {
             }
 
             step = "PARK";
-            driveThrough(AUTO_DEADLINE, follower.pose(), toLoadingVia, loadingZonePose);
+            driveThrough(AUTO_DEADLINE, follower.pose(), AutoPoses.BLUE_LOADING_VIA, AutoPoses.BLUE_LOADING_ZONE);
         } finally {
             stopShooter();
             limelight.stop();
@@ -101,7 +93,7 @@ public class BlueAllianceClose extends LinearOpMode {
     private void collectFlower() {
         double returnDeadline = PARK_DEADLINE - FEED_TIME;
         step = "FLOWER APPROACH";
-        driveThrough(returnDeadline, follower.pose(), flowerTurnPose, flowerApproachPose, flowerPose);
+        driveThrough(returnDeadline, follower.pose(), AutoPoses.BLUE_BOTTOM_FLOWER_TURN, AutoPoses.BLUE_BOTTOM_FLOWER_APPROACH, AutoPoses.BLUE_BOTTOM_FLOWER_PICKUP);
 
         step = "FLOWER INTAKE";
         if (opModeIsActive() && autoTimer.seconds() < returnDeadline) {
@@ -115,8 +107,8 @@ public class BlueAllianceClose extends LinearOpMode {
         }
 
         step = "RETURN TO SHOT B";
-        driveThrough(returnDeadline, follower.pose(), flowerRetreatPose,
-                flowerApproachPose, flowerTurnPose, shootPoseB);
+        driveThrough(returnDeadline, follower.pose(), AutoPoses.BLUE_BOTTOM_FLOWER_RETREAT,
+                AutoPoses.BLUE_BOTTOM_FLOWER_APPROACH, AutoPoses.BLUE_BOTTOM_FLOWER_TURN, AutoPoses.BLUE_SHOT_B);
     }
 
     private boolean shoot() {

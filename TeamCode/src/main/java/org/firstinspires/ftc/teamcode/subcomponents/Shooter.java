@@ -1,18 +1,13 @@
 package org.firstinspires.ftc.teamcode.subcomponents;
 
-import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.utils.Limelight;
-import org.firstinspires.ftc.teamcode.utils.LimelightAim;
+import org.firstinspires.ftc.teamcode.autos.utils.LimelightAim;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
-import org.firstinspires.ftc.vision.apriltag.AprilTagCanvasAnnotator;
-
-import javax.xml.transform.dom.DOMLocator;
 
 public class Shooter {
 

@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.autos;
 
 import com.pedropathing.api.Paths;
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -11,30 +10,18 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.autos.constants.AutoPoses;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subcomponents.Blocker;
 import org.firstinspires.ftc.teamcode.subcomponents.Intake;
 import org.firstinspires.ftc.teamcode.utils.Limelight;
-import org.firstinspires.ftc.teamcode.utils.LimelightAim;
+import org.firstinspires.ftc.teamcode.autos.utils.LimelightAim;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 
 /** Shoots from A while the alliance partner works the opposite side of the Hive. */
 @Autonomous(name = "BlueAllianceFar", group = "Autonomous")
 public class BlueAllianceFar extends LinearOpMode {
-    private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose startPose = poseFactory.of(144 - 54.5, 144 - 7.5, -90);
-    private final Pose shootPoseA = startPose;
-    private final Pose gardenStartPose = poseFactory.of(105, 135, 20);
-    private final Pose gardenEndPose = poseFactory.of(132, 135, 20);
-    private final Pose gardenToBVia1 = poseFactory.of(114, 118, 0);
-    private final Pose gardenToBVia2 = poseFactory.of(114, 40, 90);
-    private final Pose loadingZonePose = poseFactory.of(133, 44, 90);
-
-    private final Pose shotAApproachPose = poseFactory.of(89.5, 118, -90);
-    // East-wall Flower between the Blue Garden and the Blue Loading Zone.
-    private final Pose flowerApproachPose = poseFactory.of(114, 96, 0);
-    private final Pose flowerPose = poseFactory.of(125, 96, 0);
 
     private static final int SHOT_A_TAG_ID = 43;
     private static final double PARTNER_WAIT_TIMEOUT = 15.0;
@@ -65,7 +52,7 @@ public class BlueAllianceFar extends LinearOpMode {
     @Override
     public void runOpMode() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(startPose);
+        follower.setPose(AutoPoses.BLUE_SHOT_A);
         flywheel.init(hardwareMap, RobotConstants.pollenSpinnerName,
                 RobotConstants.pollenSpinnerDirection);
         blocker.init(hardwareMap);
@@ -82,37 +69,37 @@ public class BlueAllianceFar extends LinearOpMode {
             shoot(false);
 
             step = "GARDEN";
-            drive(line(follower.pose(), gardenStartPose), PARK_DEADLINE);
+            drive(line(follower.pose(), AutoPoses.BLUE_GARDEN_START), PARK_DEADLINE);
             intakeOn();
-            drive(line(gardenStartPose, gardenEndPose)
+            drive(line(AutoPoses.BLUE_GARDEN_START, AutoPoses.BLUE_GARDEN_END)
                     .with(Constants.foresightConfig.maxPathSpeed.at(0.30)), PARK_DEADLINE);
             intakeOff();
 
             step = "RETURN TO SHOT A";
-            driveThrough(PARK_DEADLINE, follower.pose(), shotAApproachPose, shootPoseA);
+            driveThrough(PARK_DEADLINE, follower.pose(), AutoPoses.BLUE_FAR_SHOT_A_APPROACH, AutoPoses.BLUE_SHOT_A);
 
             step = "CHECK HIVE AND WAIT FOR PARTNER";
             boolean gardenShot = waitAndShootGardenPollen();
 
             // Reach the east lane before choosing whether there is time for the Flower.
             step = "DRIVE TO EAST LANE";
-            driveThrough(AUTO_DEADLINE, follower.pose(), shotAApproachPose, gardenToBVia1);
+            driveThrough(AUTO_DEADLINE, follower.pose(), AutoPoses.BLUE_FAR_SHOT_A_APPROACH, AutoPoses.BLUE_GARDEN_TO_B_VIA_1);
             if (gardenShot && autoTimer.seconds() < FLOWER_START_DEADLINE) {
                 step = "COLLECT EAST WALL FLOWER";
-                drive(line(follower.pose(), flowerApproachPose), PARK_DEADLINE);
+                drive(line(follower.pose(), AutoPoses.BLUE_EAST_FLOWER_APPROACH), PARK_DEADLINE);
                 intakeOn();
-                drive(line(flowerApproachPose, flowerPose), PARK_DEADLINE);
+                drive(line(AutoPoses.BLUE_EAST_FLOWER_APPROACH, AutoPoses.BLUE_EAST_FLOWER_PICKUP), PARK_DEADLINE);
                 timer.reset();
                 while (opModeIsActive() && timer.seconds() < FLOWER_INTAKE_TIME
                         && autoTimer.seconds() < PARK_DEADLINE) {
                     tick();
                 }
                 intakeOff();
-                drive(line(follower.pose(), flowerApproachPose), AUTO_DEADLINE);
+                drive(line(follower.pose(), AutoPoses.BLUE_EAST_FLOWER_APPROACH), AUTO_DEADLINE);
             }
 
             step = "PARK";
-            driveThrough(AUTO_DEADLINE, follower.pose(), gardenToBVia2, loadingZonePose);
+            driveThrough(AUTO_DEADLINE, follower.pose(), AutoPoses.BLUE_GARDEN_TO_B_VIA_2, AutoPoses.BLUE_FAR_LOADING_ZONE);
         } finally {
             stopShooter();
             limelight.stop();

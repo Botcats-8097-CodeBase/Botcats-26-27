@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.autos;
 
 import com.pedropathing.api.Paths;
 
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
@@ -14,18 +13,13 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.autos.constants.AutoPoses;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "ParkRed", group = "Autonomous")
 public class ParkRed extends LinearOpMode {
 
     private Follower follower;
-
-    private final PoseFactory poseFactory = PoseFactory.degrees();
-
-    private final Pose start = poseFactory.of(59.8219, 136.4875, -90);
-    private final Pose path1 = poseFactory.of(10.6836, 120.445, 0);
-    private final Pose path1Control1 = poseFactory.of(62.8881, 111.2111, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -38,7 +32,7 @@ public class ParkRed extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(start);
+        follower.setPose(AutoPoses.PARK_RED_START);
         follower.update();
 
         waitForStart();
@@ -64,7 +58,7 @@ public class ParkRed extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
+        return Paths.curve(AutoPoses.PARK_RED_START, AutoPoses.PARK_RED_CONTROL, AutoPoses.PARK_RED_END).linear(AutoPoses.PARK_RED_START, AutoPoses.PARK_RED_END);
     }
 
     private void savePoseToBlackboard() {

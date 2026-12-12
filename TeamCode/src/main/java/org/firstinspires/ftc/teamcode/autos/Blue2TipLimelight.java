@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.autos;
 
 import com.pedropathing.api.Paths;
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
@@ -11,12 +10,12 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.autos.constants.AutoPoses;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subcomponents.Blocker;
-import org.firstinspires.ftc.teamcode.subcomponents.FlowerIntake;
 import org.firstinspires.ftc.teamcode.subcomponents.Intake;
 import org.firstinspires.ftc.teamcode.utils.Limelight;
-import org.firstinspires.ftc.teamcode.utils.LimelightAim;
+import org.firstinspires.ftc.teamcode.autos.utils.LimelightAim;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 
@@ -40,42 +39,6 @@ import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 public class Blue2TipLimelight extends LinearOpMode {
 
     private Follower follower;
-    private final PoseFactory poseFactory = PoseFactory.degrees();
-
-    // ---------------------------------------------------------------- poses
-    // Blue hives (center structure): lower ~(84.5, 56), upper ~(84.5, 83), x spans ~73-96.5.
-    // The structure spans x ~46-97, y ~47-98.
-
-    // Shoot spot A = start (from PreshootBlue): top of the field, facing -y at the upper hive.
-    private final Pose startPose       = poseFactory.of(144 - 54.5, 144 - 7.5, -90);
-    private final Pose shootPoseA      = startPose;
-
-    // Garden (top-right, balls along the top wall at x ~133-143, y ~142). Drive +x along the wall.
-    private final Pose gardenStartPose = poseFactory.of(105, 135, 20);    // front just before first pollen
-    private final Pose gardenEndPose   = poseFactory.of(132, 135, 20);    // front touching right wall, row swept
-
-    // Leave the Garden wall before turning back toward the upper Hive cell.
-//    private final Pose gardenExitPose = poseFactory.of(114, 118, 0);
-    private final Pose shotAApproachPose = poseFactory.of(89.5, 130, -90);
-
-    // Shoot spot B: bottom of the field, facing +y at the lower hive. Used for both bottom shots.
-    private final Pose shootPoseB      = poseFactory.of(84, 14, 90);
-
-    // Move away from the wall before turning to face the Flower.
-    private final Pose flowerTurnPose = poseFactory.of(84, 28, 90);
-    private final Pose flowerApproachPose = poseFactory.of(95, 28, -90);
-    private final Pose hiveCrossingPose = poseFactory.of(72, 28, -90);
-
-    // Stay lined up with the Flower while pulling in and backing out 6 inches.
-    private final Pose flowerPose = poseFactory.of(95, 18, -90);
-    private final Pose flowerRetreatPose = poseFactory.of(95, 24, -90);
-
-    // Blue loading zone x 132-144, y 25-47.5. Robot (20 deep) can't fully fit in the 12 in
-    // depth: center is 11 in from the right wall so it overlaps the zone - check the rules.
-    private final Pose loadingZonePose = poseFactory.of(133, 36, 90);
-
-    // Shoot B -> loading zone: east along the bottom, clear of the bottom flower.
-    private final Pose toLoadingVia    = poseFactory.of(114, 36, 90);
 
     // ---------------------------------------------------------------- shooter settings
     private static final double VELOCITY_A = 2450;   // TODO tune for shoot spot A
@@ -110,7 +73,7 @@ public class Blue2TipLimelight extends LinearOpMode {
     @Override
     public void runOpMode() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(startPose);
+        follower.setPose(AutoPoses.BLUE_SHOT_A);
 
         flywheel.init(
                 hardwareMap,
@@ -145,14 +108,14 @@ public class Blue2TipLimelight extends LinearOpMode {
 
             // 2. garden: along the top wall, intake while sweeping the 4 pollen
             step = "GARDEN";
-            drive(line(shootPoseA, gardenStartPose));
+            drive(line(AutoPoses.BLUE_SHOT_A, AutoPoses.BLUE_GARDEN_START));
             intakeOn();
-            drive(line(gardenStartPose, gardenEndPose));
+            drive(line(AutoPoses.BLUE_GARDEN_START, AutoPoses.BLUE_GARDEN_END));
             intakeOff();
 
             // 3. Return to shot A and look for the blue Hive tag for this side.
             step = "CHECK SHOT A TAG";
-            driveThrough(gardenEndPose, shotAApproachPose, shootPoseA);
+            driveThrough(AutoPoses.BLUE_GARDEN_END, AutoPoses.BLUE_LIMELIGHT_SHOT_A_APPROACH, AutoPoses.BLUE_SHOT_A);
             boolean tagVisible = waitForShotATag();
             if (isStopRequested()) return;
             if (tagVisible) {
@@ -161,23 +124,23 @@ public class Blue2TipLimelight extends LinearOpMode {
             }
 
             step = "CROSS TO B SIDE";
-            drive(line(follower.pose(), hiveCrossingPose));
+            drive(line(follower.pose(), AutoPoses.BLUE_HIVE_CROSSING));
             if (tagVisible) {
                 step = "FLOWER LINEUP";
-                drive(line(hiveCrossingPose, flowerApproachPose));
+                drive(line(AutoPoses.BLUE_HIVE_CROSSING, AutoPoses.BLUE_BOTTOM_FLOWER_APPROACH));
             } else {
                 step = "SHOOT GARDEN POLLEN AT B";
-                drive(line(hiveCrossingPose, shootPoseB));
+                drive(line(AutoPoses.BLUE_HIVE_CROSSING, AutoPoses.BLUE_SHOT_B));
                 shoot(VELOCITY_B, SHOT_B_TAG_ID);
 
                 step = "FLOWER LINEUP";
-                driveThrough(follower.pose(), flowerTurnPose, flowerApproachPose);
+                driveThrough(follower.pose(), AutoPoses.BLUE_BOTTOM_FLOWER_TURN, AutoPoses.BLUE_BOTTOM_FLOWER_APPROACH);
             }
 
             // 4. Both routes are lined up for the straight drive under the Flower.
             step = "FLOWER APPROACH";
 //            flower.setPosition(RobotConstants.Flower_DOWN);
-            drive(line(flowerApproachPose, flowerPose));
+            drive(line(AutoPoses.BLUE_BOTTOM_FLOWER_APPROACH, AutoPoses.BLUE_BOTTOM_FLOWER_PICKUP));
 
             step = "FLOWER INTAKE";
             intakeOn();
@@ -186,17 +149,17 @@ public class Blue2TipLimelight extends LinearOpMode {
 
             // Back out with the servo down, then raise it once clear of the Flower.
             step = "FLOWER RETREAT";
-            drive(line(flowerPose, flowerRetreatPose));
+            drive(line(AutoPoses.BLUE_BOTTOM_FLOWER_PICKUP, AutoPoses.BLUE_BOTTOM_FLOWER_RETREAT));
 //            flower.setPosition(RobotConstants.Flower_UP);
 
             // 5. Back up to the approach pose before turning toward shot B.
             step = "SHOOT B AGAIN";
-            driveThrough(flowerRetreatPose, flowerApproachPose, flowerTurnPose, shootPoseB);
+            driveThrough(AutoPoses.BLUE_BOTTOM_FLOWER_RETREAT, AutoPoses.BLUE_BOTTOM_FLOWER_APPROACH, AutoPoses.BLUE_BOTTOM_FLOWER_TURN, AutoPoses.BLUE_SHOT_B);
             shoot(VELOCITY_B, SHOT_B_TAG_ID);
 
             // 6. park in blue loading zone
             step = "PARK";
-            driveThrough(shootPoseB, toLoadingVia, loadingZonePose);
+            driveThrough(AutoPoses.BLUE_SHOT_B, AutoPoses.BLUE_LOADING_VIA, AutoPoses.BLUE_LOADING_ZONE);
 
             step = "DONE";
         } finally {
@@ -272,7 +235,7 @@ public class Blue2TipLimelight extends LinearOpMode {
     }
 
     private double aimAtTag(int tagId) {
-        double horizontalError = limelight.limeScanPosX(tagId);
+        double horizontalError = -limelight.limeScanPosX(tagId);
         setAimRotation(limelightAim.update(horizontalError));
         telemetry.addData("Aim Tag", tagId);
         telemetry.addData("Aim Error", horizontalError);
