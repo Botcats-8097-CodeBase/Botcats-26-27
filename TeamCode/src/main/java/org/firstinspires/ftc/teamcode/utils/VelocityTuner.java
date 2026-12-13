@@ -18,7 +18,8 @@ public class VelocityTuner {
     public double getVelocity(double distance){
         if (!Double.isFinite(distance)) return 2450;
         return baseVelocity + rate*distance;
-
+        // basevel = -400
+        // distance @ reg shoot pos = 700
     }
 
 

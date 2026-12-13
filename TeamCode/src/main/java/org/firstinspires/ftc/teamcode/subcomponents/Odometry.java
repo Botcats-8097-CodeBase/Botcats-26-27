@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class Odometry {
     private Follower follower;
+    private double offset;
 
     public void init(HardwareMap hardwareMap) {
         follower = Constants.create(hardwareMap);
@@ -46,14 +47,14 @@ public class Odometry {
         follower.setHeading(pose.getHeading(AngleUnit.RADIANS));
     }
 
-    public void updateControl(double leftStickX, double leftStickY, double rightStickX, boolean isRed) {
-        double offset = isRed ? 135 : 0;
+    public void updateControl(double leftStickX, double leftStickY, double rightStickX, boolean isRed, double speedCoef) {
+        offset = isRed ? Math.PI : 0;
 
         ManualDrive.driveOrHold(
                 follower,
                 ManualDrive.fieldCentric(
-                        leftStickY,
-                        leftStickX,
+                        leftStickY * speedCoef,
+                        leftStickX * speedCoef,
                         -rightStickX,
                         follower.pose().heading() + offset
                 )

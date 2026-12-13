@@ -71,7 +71,7 @@ public class Red2TipLimelight extends LinearOpMode {
 
         // Map the Flower intake servo before the FLOWER step commands it.
 //        flower.init(hardwareMap);
-//        flower.setPosition(RobotConstants.Flower_UP);
+//        flower.setPosition(RobotConstants.FLOWER_UP);
 
         blocker.setPosition(RobotConstants.BLOCKER_CLOSED);
         intake.setIntakeMotor(0);
@@ -124,7 +124,7 @@ public class Red2TipLimelight extends LinearOpMode {
 
             // 4. Both routes are lined up for the straight drive under the Flower.
             step = "FLOWER APPROACH";
-//            flower.setPosition(RobotConstants.Flower_DOWN);
+//            flower.setPosition(RobotConstants.FLOWER_DOWN);
             drive(line(AutoPoses.RED_TOP_FLOWER_APPROACH, AutoPoses.RED_TOP_FLOWER_PICKUP));
 
             step = "FLOWER INTAKE";
@@ -135,7 +135,7 @@ public class Red2TipLimelight extends LinearOpMode {
             // Back out with the servo down, then raise it once clear of the Flower.
             step = "FLOWER RETREAT";
             drive(line(AutoPoses.RED_TOP_FLOWER_PICKUP, AutoPoses.RED_TOP_FLOWER_RETREAT));
-//            flower.setPosition(RobotConstants.Flower_UP);
+//            flower.setPosition(RobotConstants.FLOWER_UP);
 
             // 5. Back up to the approach pose before turning toward shot B.
             step = "SHOOT B AGAIN";

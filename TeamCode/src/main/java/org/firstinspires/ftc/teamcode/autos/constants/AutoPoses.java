@@ -11,6 +11,8 @@ public final class AutoPoses {
     public static final Pose BLUE_SHOT_A = poseFactory.of(89.5, 136.5, -90);
     public static final Pose BLUE_GARDEN_START = poseFactory.of(105, 135, 20);
     public static final Pose BLUE_GARDEN_END = poseFactory.of(132, 135, 20);
+    public static final Pose BLUE_GARDEN_END1 = poseFactory.of(134, 136, 0);
+
     public static final Pose BLUE_GARDEN_TO_B_VIA_1 = poseFactory.of(114, 118, 0);
     public static final Pose BLUE_GARDEN_TO_B_VIA_2 = poseFactory.of(114, 40, 90);
     public static final Pose BLUE_GARDEN_TO_B_VIA_3 = poseFactory.of(96, 30, 90);
@@ -21,8 +23,9 @@ public final class AutoPoses {
 
     // Blue Flowers and Loading Zone
     public static final Pose BLUE_BOTTOM_FLOWER_TURN = poseFactory.of(84, 28, 90);
-    public static final Pose BLUE_BOTTOM_FLOWER_APPROACH = poseFactory.of(95, 28, -90);
-    public static final Pose BLUE_BOTTOM_FLOWER_PICKUP = poseFactory.of(95, 18, -90);
+    public static final Pose BLUE_BOTTOM_FLOWER_APPROACH = poseFactory.of(95, 30, -90);
+    // y from 18 to 30
+    public static final Pose BLUE_BOTTOM_FLOWER_PICKUP = poseFactory.of(95, 18.25, -90);
     public static final Pose BLUE_BOTTOM_FLOWER_RETREAT = poseFactory.of(95, 24, -90);
     public static final Pose BLUE_LOADING_ZONE = poseFactory.of(133, 44, 90);
     public static final Pose BLUE_LOADING_VIA = poseFactory.of(114, 36, 90);

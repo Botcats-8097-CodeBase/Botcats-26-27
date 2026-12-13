@@ -170,7 +170,6 @@ public class Shooter {
 
                 // && aimedAtTarg(odometry.side(), camError)
                 if (atTargVel()) {
-
                     state = State.READY;
                 }
                 break;

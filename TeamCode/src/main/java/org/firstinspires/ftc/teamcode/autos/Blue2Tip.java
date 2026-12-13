@@ -78,7 +78,7 @@ public class Blue2Tip extends LinearOpMode {
 
         // Flower servo setup is disabled for this auto.
         // flower.init(hardwareMap);
-        // flower.setPosition(RobotConstants.Flower_UP);
+        // flower.setPosition(RobotConstants.FLOWER_UP);
 
         blocker.setPosition(RobotConstants.BLOCKER_CLOSED);
         intake.setIntakeMotor(0);
@@ -111,7 +111,7 @@ public class Blue2Tip extends LinearOpMode {
             // 4. Line up before driving under the Flower.
             step = "FLOWER APPROACH";
             driveThrough(AutoPoses.BLUE_SHOT_B, AutoPoses.BLUE_BOTTOM_FLOWER_TURN, AutoPoses.BLUE_BOTTOM_FLOWER_APPROACH);
-            // flower.setPosition(RobotConstants.Flower_DOWN);
+            // flower.setPosition(RobotConstants.FLOWER_DOWN);
             drive(line(AutoPoses.BLUE_BOTTOM_FLOWER_APPROACH, AutoPoses.BLUE_BOTTOM_FLOWER_PICKUP));
 
             step = "FLOWER INTAKE";
@@ -122,7 +122,7 @@ public class Blue2Tip extends LinearOpMode {
             // Back out of the Flower.
             step = "FLOWER RETREAT";
             drive(line(AutoPoses.BLUE_BOTTOM_FLOWER_PICKUP, AutoPoses.BLUE_BOTTOM_FLOWER_RETREAT));
-            // flower.setPosition(RobotConstants.Flower_UP);
+            // flower.setPosition(RobotConstants.FLOWER_UP);
 
             // 5. Back up to the approach pose before turning toward shot B.
             step = "SHOOT B AGAIN";

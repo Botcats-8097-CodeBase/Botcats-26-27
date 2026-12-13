@@ -14,6 +14,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.subcomponents.Blocker;
+import org.firstinspires.ftc.teamcode.subcomponents.FlowerIntake;
 import org.firstinspires.ftc.teamcode.subcomponents.Intake;
 import org.firstinspires.ftc.teamcode.subcomponents.Odometry;
 import org.firstinspires.ftc.teamcode.subcomponents.Shooter;
@@ -39,7 +40,7 @@ public class TeleOpTest extends OpMode {
     Odometry odometry = new Odometry();
     Limelight limelight = new Limelight();
 
-    VelocityTuner flywheelVelocity = new VelocityTuner(2000, 10);
+    VelocityTuner flywheelVelocity = new VelocityTuner(0, 3.5);
 
     Shooter shooter = new Shooter(
             new VelocityMotor(RobotConstants.tunedController, RobotConstants.dataFilterValue),
@@ -49,6 +50,8 @@ public class TeleOpTest extends OpMode {
             odometry,
             limelight
     );
+
+    FlowerIntake flowerIntake = new FlowerIntake();
 
     public IMU imu;
 
@@ -159,7 +162,7 @@ public class TeleOpTest extends OpMode {
             yaw = odometry.getYaw();
         }
 
-        if (gamepad1.dpadDownWasPressed()) {
+        if (gamepad1.dpadLeftWasPressed()) {
             if (yawTrack == YawTrack.ODO) {
                 yawTrack = YawTrack.IMU;
 
@@ -171,7 +174,6 @@ public class TeleOpTest extends OpMode {
         }
 
 
-        Vector2D move = new Vector2D(gamepad1.left_stick_x, -gamepad1.left_stick_y).rotateVector(-Math.toRadians(yaw - yawOffset));
         //set shooter
         shooter.toggleMode(gamepad1.backWasPressed());
         if (odometry.side()) {
@@ -190,13 +192,18 @@ public class TeleOpTest extends OpMode {
             shooter.resetAim();
         }
 
-
+        if (gamepad1.dpadDownWasPressed()) {
+            flowerIntake.setPosition(RobotConstants.FLOWER_DOWN);
+        }
+        if (gamepad1.dpadUpWasPressed()) {
+            flowerIntake.setPosition(RobotConstants.FLOWER_UP);
+        }
 
 
         shooter.setIntake(gamepad1.right_bumper, gamepad1.left_bumper);
         shooter.update();
 
-        odometry.updateControl(gamepad1.left_stick_x, gamepad1.left_stick_y, rotation, isRed);
+        odometry.updateControl(gamepad1.left_stick_x, gamepad1.left_stick_y, rotation, isRed, coefficient);
 
 
         pTelemetry.addData("goalDist", shooter.goalDist(isRed));
@@ -237,6 +244,7 @@ public class TeleOpTest extends OpMode {
                 RobotConstants.pollenSpinnerDirection,
                 targ1, targ2
         );
+        flowerIntake.init(hardwareMap);
     }
 
     @Override

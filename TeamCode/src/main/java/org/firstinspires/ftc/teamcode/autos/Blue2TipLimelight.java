@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.autos.constants.AutoPoses;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subcomponents.Blocker;
+import org.firstinspires.ftc.teamcode.subcomponents.FlowerIntake;
 import org.firstinspires.ftc.teamcode.subcomponents.Intake;
 import org.firstinspires.ftc.teamcode.utils.Limelight;
 import org.firstinspires.ftc.teamcode.autos.utils.LimelightAim;
@@ -62,7 +63,7 @@ public class Blue2TipLimelight extends LinearOpMode {
     );
     private final Blocker blocker = new Blocker();
     private final Intake intake = new Intake();
-//    private final FlowerIntake flower = new FlowerIntake();
+    private final FlowerIntake flower = new FlowerIntake();
     private final Limelight limelight = new Limelight();
     private final LimelightAim limelightAim = new LimelightAim();
 
@@ -85,8 +86,8 @@ public class Blue2TipLimelight extends LinearOpMode {
         limelight.init(hardwareMap);
 
         // Map the Flower intake servo before the FLOWER step commands it.
-//        flower.init(hardwareMap);
-//        flower.setPosition(RobotConstants.Flower_UP);
+        flower.init(hardwareMap);
+        flower.setPosition(RobotConstants.FLOWER_UP);
 
         blocker.setPosition(RobotConstants.BLOCKER_CLOSED);
         intake.setIntakeMotor(0);
@@ -110,12 +111,14 @@ public class Blue2TipLimelight extends LinearOpMode {
             step = "GARDEN";
             drive(line(AutoPoses.BLUE_SHOT_A, AutoPoses.BLUE_GARDEN_START));
             intakeOn();
-            drive(line(AutoPoses.BLUE_GARDEN_START, AutoPoses.BLUE_GARDEN_END));
-            intakeOff();
+            drive(line(AutoPoses.BLUE_GARDEN_START, AutoPoses.BLUE_GARDEN_END).with(Constants.foresightConfig.maxPathSpeed.at(0.50)));
+            drive(line(AutoPoses.BLUE_GARDEN_END, AutoPoses.BLUE_GARDEN_END1).with(Constants.foresightConfig.maxPathSpeed.at(0.5)));
 
             // 3. Return to shot A and look for the blue Hive tag for this side.
             step = "CHECK SHOT A TAG";
             driveThrough(AutoPoses.BLUE_GARDEN_END, AutoPoses.BLUE_LIMELIGHT_SHOT_A_APPROACH, AutoPoses.BLUE_SHOT_A);
+            intakeOff();
+
             boolean tagVisible = waitForShotATag();
             if (isStopRequested()) return;
             if (tagVisible) {
@@ -139,7 +142,8 @@ public class Blue2TipLimelight extends LinearOpMode {
 
             // 4. Both routes are lined up for the straight drive under the Flower.
             step = "FLOWER APPROACH";
-//            flower.setPosition(RobotConstants.Flower_DOWN);
+            flower.setPosition(RobotConstants.FLOWER_DOWN);
+            hold(0.5);
             drive(line(AutoPoses.BLUE_BOTTOM_FLOWER_APPROACH, AutoPoses.BLUE_BOTTOM_FLOWER_PICKUP));
 
             step = "FLOWER INTAKE";
@@ -150,7 +154,7 @@ public class Blue2TipLimelight extends LinearOpMode {
             // Back out with the servo down, then raise it once clear of the Flower.
             step = "FLOWER RETREAT";
             drive(line(AutoPoses.BLUE_BOTTOM_FLOWER_PICKUP, AutoPoses.BLUE_BOTTOM_FLOWER_RETREAT));
-//            flower.setPosition(RobotConstants.Flower_UP);
+            flower.setPosition(RobotConstants.FLOWER_UP);
 
             // 5. Back up to the approach pose before turning toward shot B.
             step = "SHOOT B AGAIN";
