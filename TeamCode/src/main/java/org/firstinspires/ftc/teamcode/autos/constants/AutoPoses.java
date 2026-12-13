@@ -8,7 +8,8 @@ public final class AutoPoses {
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
     // Blue shooting and Garden
-    public static final Pose BLUE_SHOT_A = poseFactory.of(89.5, 136.5, -90);
+    public static final Pose Start_Pose_Far = poseFactory.of(89.5, 136.5, -90);
+    public static final Pose BLUE_SHOT_A = poseFactory.of(89.5, 123, -90);
     public static final Pose BLUE_GARDEN_START = poseFactory.of(105, 135, 20);
     public static final Pose BLUE_GARDEN_END = poseFactory.of(132, 135, 20);
     public static final Pose BLUE_GARDEN_END1 = poseFactory.of(134, 136, 0);
@@ -16,7 +17,7 @@ public final class AutoPoses {
     public static final Pose BLUE_GARDEN_TO_B_VIA_1 = poseFactory.of(114, 118, 0);
     public static final Pose BLUE_GARDEN_TO_B_VIA_2 = poseFactory.of(114, 40, 90);
     public static final Pose BLUE_GARDEN_TO_B_VIA_3 = poseFactory.of(96, 30, 90);
-    public static final Pose BLUE_SHOT_B = poseFactory.of(84, 14, 90);
+    public static final Pose BLUE_SHOT_B = poseFactory.of(89.5, 25, 90);
     public static final Pose BLUE_LIMELIGHT_SHOT_A_APPROACH = poseFactory.of(89.5, 130, -90);
     public static final Pose BLUE_HIVE_CROSSING = poseFactory.of(72, 28, -90);
     public static final Pose BLUE_FAR_SHOT_A_APPROACH = poseFactory.of(89.5, 118, -90);
@@ -25,15 +26,16 @@ public final class AutoPoses {
     public static final Pose BLUE_BOTTOM_FLOWER_TURN = poseFactory.of(84, 28, 90);
     public static final Pose BLUE_BOTTOM_FLOWER_APPROACH = poseFactory.of(95, 30, -90);
     // y from 18 to 30
-    public static final Pose BLUE_BOTTOM_FLOWER_PICKUP = poseFactory.of(95, 18.25, -90);
+    public static final Pose BLUE_BOTTOM_FLOWER_PICKUP = poseFactory.of(95, 18, -90);
     public static final Pose BLUE_BOTTOM_FLOWER_RETREAT = poseFactory.of(95, 24, -90);
     public static final Pose BLUE_LOADING_ZONE = poseFactory.of(133, 44, 90);
     public static final Pose BLUE_LOADING_VIA = poseFactory.of(114, 36, 90);
     public static final Pose BLUE_FAR_LOADING_ZONE = poseFactory.of(133, 44, 90);
     public static final Pose BLUE_EAST_FLOWER_APPROACH = poseFactory.of(114, 96, 0);
-    public static final Pose BLUE_EAST_FLOWER_PICKUP = poseFactory.of(125, 96, 0);
+    public static final Pose BLUE_EAST_FLOWER_PICKUP = poseFactory.of(126, 96, 0);
 
     // Red counterparts use the same routes rotated 180 degrees about field center.
+    public static final Pose START_POSE_FAR_RED = rotateToRed(BLUE_SHOT_A);
     public static final Pose RED_SHOT_A = rotateToRed(BLUE_SHOT_A);
     public static final Pose RED_GARDEN_START = rotateToRed(BLUE_GARDEN_START);
     public static final Pose RED_GARDEN_END = rotateToRed(BLUE_GARDEN_END);

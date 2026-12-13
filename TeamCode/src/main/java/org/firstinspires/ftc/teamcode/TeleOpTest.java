@@ -40,7 +40,7 @@ public class TeleOpTest extends OpMode {
     Odometry odometry = new Odometry();
     Limelight limelight = new Limelight();
 
-    VelocityTuner flywheelVelocity = new VelocityTuner(0, 3.5);
+    VelocityTuner flywheelVelocity = new VelocityTuner(.35, -23.69, 2535.84);
 
     Shooter shooter = new Shooter(
             new VelocityMotor(RobotConstants.tunedController, RobotConstants.dataFilterValue),
@@ -67,6 +67,13 @@ public class TeleOpTest extends OpMode {
 
     double intakeSpeed = 0;
     double targVel = 2450;
+
+    private static final double lockTolerance = 100;
+    private boolean velocityLocked;
+    private double velocityDistance;
+
+    int velocityTagID;
+    double velocityTagDistance;
 
     int targ1;
     int targ2;
@@ -176,13 +183,36 @@ public class TeleOpTest extends OpMode {
 
         //set shooter
         shooter.toggleMode(gamepad1.backWasPressed());
-        if (odometry.side()) {
-            targVel = flywheelVelocity.getVelocity(limelight, targ2);
-        } else {
-            targVel = flywheelVelocity.getVelocity(limelight, targ1);
-        }
-        shooter.control(targVel, gamepad1.a);
+//        if (odometry.side()) {
+//            targVel = flywheelVelocity.getVelocity(limelight, targ2);
+//        } else {
+//            targVel = flywheelVelocity.getVelocity(limelight, targ1);
+//        }
 
+//        if (flywheelVelocity.getVelocity(limelight, targ1) == 2450) {
+//            targVel = flywheelVelocity.getVelocity(limelight, targ2);
+//        }
+//        else {
+//            targVel = flywheelVelocity.getVelocity(limelight, targ1);
+//        }
+
+
+        boolean fireHeld = gamepad1.a;
+        double goalDistance = shooter.goalDist(isRed);
+        if (!fireHeld) {
+            velocityLocked = false;
+        }
+        if (!velocityLocked) {
+            velocityDistance = goalDistance;
+            targVel = flywheelVelocity.getVelocity(velocityDistance);
+        }
+
+        if (fireHeld && shooter.getTargVel() > 0 && Math.abs(shooter.getVelocity() - targVel) <= lockTolerance) {
+            velocityLocked = true;
+        }
+
+        shooter.control(targVel, gamepad1.a);
+//        shooter.control(2250, gamepad1.a);
         double rotation = gamepad1.right_stick_x;
 
         if (shooter.shouldAim()) {
@@ -192,7 +222,7 @@ public class TeleOpTest extends OpMode {
             shooter.resetAim();
         }
 
-        if (gamepad1.dpadDownWasPressed()) {
+        if (gamepad1.dpadDownWasPressed() || gamepad1.leftTriggerWasPressed()) {
             flowerIntake.setPosition(RobotConstants.FLOWER_DOWN);
         }
         if (gamepad1.dpadUpWasPressed()) {
@@ -202,6 +232,7 @@ public class TeleOpTest extends OpMode {
 
         shooter.setIntake(gamepad1.right_bumper, gamepad1.left_bumper);
         shooter.update();
+
 
         odometry.updateControl(gamepad1.left_stick_x, gamepad1.left_stick_y, rotation, isRed, coefficient);
 
@@ -220,8 +251,9 @@ public class TeleOpTest extends OpMode {
         pTelemetry.addData("tx", shooter.getTx(odometry.side()));
         pTelemetry.addData("intakeSpeed", intakeSpeed);
         pTelemetry.addData("shooterPower", shooter.getAppliedPower());
-        pTelemetry.addData("DistanceClose", limelight.tagDistance(targ1));
-        pTelemetry.addData("DistanceFar", limelight.tagDistance(targ2));
+        pTelemetry.addData("odometry Golf Dist", velocityDistance);
+//        pTelemetry.addData("DistanceClose", limelight.tagDistance(targ1));
+//        pTelemetry.addData("DistanceFar", limelight.tagDistance(targ2));
 
         pTelemetry.update();
     }

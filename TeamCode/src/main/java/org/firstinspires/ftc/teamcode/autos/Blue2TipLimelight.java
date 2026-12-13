@@ -42,8 +42,8 @@ public class Blue2TipLimelight extends LinearOpMode {
     private Follower follower;
 
     // ---------------------------------------------------------------- shooter settings
-    private static final double VELOCITY_A = 2450;   // TODO tune for shoot spot A
-    private static final double VELOCITY_B = 2450;   // TODO tune for shoot spot B
+    private static final double VELOCITY_A = 2160;   // TODO tune for shoot spot A
+    private static final double VELOCITY_B = 2130;   // TODO tune for shoot spot B
     private static final double VELOCITY_TOLERANCE = 200;
     private static final int SHOT_A_TAG_ID = 43;
     private static final int SHOT_B_TAG_ID = 40;
@@ -74,7 +74,7 @@ public class Blue2TipLimelight extends LinearOpMode {
     @Override
     public void runOpMode() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(AutoPoses.BLUE_SHOT_A);
+        follower.setPose(AutoPoses.Start_Pose_Far);
 
         flywheel.init(
                 hardwareMap,
@@ -105,14 +105,16 @@ public class Blue2TipLimelight extends LinearOpMode {
         try {
             // 1. preload into the upper hive from the start spot
             step = "SHOOT PRELOAD";
+            drive(line(AutoPoses.Start_Pose_Far, AutoPoses.BLUE_SHOT_A));
             shoot(VELOCITY_A, SHOT_A_TAG_ID);
 
             // 2. garden: along the top wall, intake while sweeping the 4 pollen
             step = "GARDEN";
             drive(line(AutoPoses.BLUE_SHOT_A, AutoPoses.BLUE_GARDEN_START));
             intakeOn();
-            drive(line(AutoPoses.BLUE_GARDEN_START, AutoPoses.BLUE_GARDEN_END).with(Constants.foresightConfig.maxPathSpeed.at(0.50)));
-            drive(line(AutoPoses.BLUE_GARDEN_END, AutoPoses.BLUE_GARDEN_END1).with(Constants.foresightConfig.maxPathSpeed.at(0.5)));
+            drive(line(AutoPoses.BLUE_GARDEN_START, AutoPoses.BLUE_GARDEN_END).with(Constants.foresightConfig.maxPathSpeed.at(0.40)));
+            drive(line(AutoPoses.BLUE_GARDEN_END, AutoPoses.BLUE_GARDEN_END1).with(Constants.foresightConfig.maxPathSpeed.at(0.4)));
+            hold(.5);
 
             // 3. Return to shot A and look for the blue Hive tag for this side.
             step = "CHECK SHOT A TAG";

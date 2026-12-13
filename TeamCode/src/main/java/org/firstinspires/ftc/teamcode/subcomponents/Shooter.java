@@ -216,7 +216,7 @@ public class Shooter {
     }
 
     private boolean atTargVel() {
-        double errorBounds = 200;
+        double errorBounds = 100;
         return Math.abs(flywheel.getCurrVel() - targVel) <= errorBounds;
     }
 

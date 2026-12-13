@@ -26,8 +26,8 @@ public class Red2TipLimelight extends LinearOpMode {
     private Follower follower;
 
     // ---------------------------------------------------------------- shooter settings
-    private static final double VELOCITY_A = 2450;   // TODO tune for shoot spot A
-    private static final double VELOCITY_B = 2450;   // TODO tune for shoot spot B
+    private static final double VELOCITY_A = 2160;   // TODO tune for shoot spot A
+    private static final double VELOCITY_B = 2130;   // TODO tune for shoot spot B
     private static final double VELOCITY_TOLERANCE = 200;
     private static final int SHOT_A_TAG_ID = 35;
     private static final int SHOT_B_TAG_ID = 32;
@@ -89,6 +89,7 @@ public class Red2TipLimelight extends LinearOpMode {
         try {
             // 1. preload into the upper hive from the start spot
             step = "SHOOT PRELOAD";
+            drive(line(AutoPoses.START_POSE_FAR_RED, AutoPoses.RED_SHOT_A));
             shoot(VELOCITY_A, SHOT_A_TAG_ID);
 
             // 2. garden: along the bottom wall, intake while sweeping the 4 pollen
