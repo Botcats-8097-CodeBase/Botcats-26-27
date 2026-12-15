@@ -12,7 +12,6 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.subcomponents.Blocker;
 import org.firstinspires.ftc.teamcode.subcomponents.FlowerIntake;
 import org.firstinspires.ftc.teamcode.subcomponents.Intake;
@@ -21,7 +20,6 @@ import org.firstinspires.ftc.teamcode.subcomponents.Shooter;
 import org.firstinspires.ftc.teamcode.utils.Limelight;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.TylerMath;
-import org.firstinspires.ftc.teamcode.utils.Vector2D;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 import org.firstinspires.ftc.teamcode.utils.VelocityTuner;
 
