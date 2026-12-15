@@ -62,7 +62,6 @@ public class TeleOpFull extends OpMode {
             )
     );
 
-    double yawOffset = 90;
     double coefficient;
 
     double intakeSpeed = 0;
@@ -72,28 +71,20 @@ public class TeleOpFull extends OpMode {
     private boolean velocityLocked;
     private double velocityDistance;
 
-    int velocityTagID;
-    double velocityTagDistance;
-
     int targ1;
     int targ2;
-
-    String[] color = {"blue", "red"};
 
     boolean isBlackBoardPos = true;
     boolean isRed = false;
     boolean isClose =true;
 
-
-    public enum YawTrack {
-        ODO, IMU
-    }
-
-    YawTrack yawTrack = YawTrack.ODO;
-
     @Override
     public void init() {
         initRobot();
+
+        if (blackboard.get("isRed") instanceof Boolean) {
+            isRed = (boolean) blackboard.get("isRed");
+        }
     }
 
     @Override
@@ -110,7 +101,6 @@ public class TeleOpFull extends OpMode {
                     (double) blackboard.get("y"),
                     AngleUnit.DEGREES,
                     TylerMath.wrap(((double) blackboard.get("heading")), -180, 180));
-            isRed = (boolean) blackboard.get("isRed");
         } else {
             if (!isRed) {
                 if (isClose) initPose = new Pose2D(DistanceUnit.INCH, 84, 7.5, AngleUnit.DEGREES, 90);
@@ -128,12 +118,6 @@ public class TeleOpFull extends OpMode {
         targ2 = isRed ? 32 : 43;
         shooter.setTargets(targ1, targ2);
         odometry.setPose(initPose);
-
-        if (!isRed) {
-            yawOffset = -180;
-        } else {
-            yawOffset = 0;
-        }
     }
 
     @Override
@@ -154,53 +138,15 @@ public class TeleOpFull extends OpMode {
         //reset imu
         if (gamepad1.yWasPressed() || gamepad2.yWasPressed()) {
             odometry.resetHeading(0);
-
-            imu.resetYaw();
-            imu.initialize(parameters);
         }
-
-
-        double yaw;
-        //retrieve robot yaw and control robot w/ joysticks
-        if (yawTrack == YawTrack.IMU) {
-            YawPitchRollAngles robotOrientation = imu.getRobotYawPitchRollAngles();
-            yaw = robotOrientation.getYaw(AngleUnit.DEGREES);
-        }
-        else {
-            yaw = odometry.getYaw();
-        }
-
-        if (gamepad2.dpadLeftWasPressed()) {
-            if (yawTrack == YawTrack.ODO) {
-                yawTrack = YawTrack.IMU;
-
-            }
-            else if (yawTrack == YawTrack.IMU) {
-                yawTrack = YawTrack.ODO;
-
-            }
-        }
-
 
         //set shooter
         shooter.toggleMode(gamepad1.backWasPressed());
 
-//        if (odometry.side()) {
-//            targVel = flywheelVelocity.getVelocity(limelight, targ2);
-//        } else {
-//            targVel = flywheelVelocity.getVelocity(limelight, targ1);
-//        }
-
-//        if (flywheelVelocity.getVelocity(limelight, targ1) == 2450) {
-//            targVel = flywheelVelocity.getVelocity(limelight, targ2);
-//        }
-//        else {
-//            targVel = flywheelVelocity.getVelocity(limelight, targ1);
-//        }
-
 
         boolean fireHeld = gamepad1.a;
         double goalDistance = shooter.goalDist(isRed);
+
         if (!fireHeld) {
             velocityLocked = false;
         }
@@ -214,7 +160,6 @@ public class TeleOpFull extends OpMode {
         }
 
         shooter.control(targVel, gamepad1.a);
-//        shooter.control(2250, gamepad1.a);
         double rotation = gamepad1.right_stick_x;
 
         if (shooter.shouldAim()) {
@@ -242,8 +187,6 @@ public class TeleOpFull extends OpMode {
         pTelemetry.addData("goalDist", shooter.goalDist(isRed));
         pTelemetry.addData("x", odometry.getPose().x());
         pTelemetry.addData("y", odometry.getPose().y());
-        pTelemetry.addData("yaw mode", yawTrack);
-        pTelemetry.addData("yaw", yaw);
         pTelemetry.addData("shooter mode", shooter.getMode());
         pTelemetry.addData("shooter state", shooter.getState());
         pTelemetry.addData("targVel", shooter.getTargVel());
@@ -268,7 +211,6 @@ public class TeleOpFull extends OpMode {
             hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
         }
 
-        imu = hardwareMap.get(IMU.class, "imu");
         odometry.init(hardwareMap);
 
         //class init
@@ -284,21 +226,33 @@ public class TeleOpFull extends OpMode {
     @Override
     public void init_loop() {
         //blackboard + side switching
-        isRed = (boolean) blackboard.get("isRed");
-        int colorNum = isRed ? 1 : 0;
 
+        if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) {
+            isRed = !isRed;
+            isBlackBoardPos = false;
+        }
 
-        pTelemetry.addData("team", color[colorNum]);
+        if (gamepad1.bWasPressed() || gamepad2.bWasPressed()) {
+            isClose = !isClose;
+            isBlackBoardPos = false;
+        }
+
+        if (gamepad1.xWasPressed() || gamepad2.xWasPressed()) {
+            isBlackBoardPos = !isBlackBoardPos;
+
+            if (isBlackBoardPos &&
+                    blackboard.get("isRed") instanceof Boolean) {
+                isRed = (boolean) blackboard.get("isRed");
+            }
+        }
+
+        pTelemetry.addData("team", isRed ? "RED" : "BLUE");
         pTelemetry.addData("is close", isClose);
         pTelemetry.addData("is black board pos", isBlackBoardPos);
         pTelemetry.addData("x", blackboard.get("x"));
         pTelemetry.addData("y", blackboard.get("y"));
         pTelemetry.addData("heading", blackboard.get("heading"));
         pTelemetry.addData("turret heading", blackboard.get("yawPos"));
-
-        if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) isRed = !isRed;
-        if (gamepad1.bWasPressed() || gamepad2.bWasPressed()) isClose = !isClose;
-        if (gamepad1.xWasPressed() || gamepad2.xWasPressed()) isBlackBoardPos = !isBlackBoardPos;
 
         pTelemetry.update();
     }
