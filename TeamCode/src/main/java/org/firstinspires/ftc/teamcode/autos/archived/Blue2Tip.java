@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.autos;
+package org.firstinspires.ftc.teamcode.autos.archived;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.follower.Follower;
@@ -34,6 +34,7 @@ import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
  * the Pedro visualizer / on the field. The auto does not aim, so each shoot pose's HEADING
  * must point at its hive.
  */
+@com.qualcomm.robotcore.eventloop.opmode.Disabled
 @Autonomous(name = "Blue2Tip", group = "Autonomous")
 public class Blue2Tip extends LinearOpMode {
 
@@ -249,6 +250,7 @@ public class Blue2Tip extends LinearOpMode {
     private void savePoseToBlackboard() {
         Pose pose = follower.pose();
 
+        blackboard.put("isRed", false);
         blackboard.put("x", pose.x());
         blackboard.put("y", pose.y());
         blackboard.put("heading", Math.toDegrees(pose.heading()));

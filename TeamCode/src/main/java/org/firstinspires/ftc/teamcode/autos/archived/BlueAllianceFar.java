@@ -1,4 +1,6 @@
-package org.firstinspires.ftc.teamcode.autos;
+package org.firstinspires.ftc.teamcode.autos.archived;
+
+import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.follower.Follower;
@@ -20,6 +22,7 @@ import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 
 /** Shoots from A while the alliance partner works the opposite side of the Hive. */
+@com.qualcomm.robotcore.eventloop.opmode.Disabled
 @Autonomous(name = "BlueAllianceFar", group = "Autonomous")
 public class BlueAllianceFar extends LinearOpMode {
 
@@ -52,7 +55,7 @@ public class BlueAllianceFar extends LinearOpMode {
     @Override
     public void runOpMode() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(AutoPoses.BLUE_SHOT_A);
+        follower.setPose(AutoPoses.Start_Pose_Far);
         flywheel.init(hardwareMap, RobotConstants.pollenSpinnerName,
                 RobotConstants.pollenSpinnerDirection);
         blocker.init(hardwareMap);
@@ -64,16 +67,17 @@ public class BlueAllianceFar extends LinearOpMode {
             waitForStart();
             autoTimer.reset();
             if (!opModeIsActive()) return;
+            drive(line(AutoPoses.Start_Pose_Far, AutoPoses.BLUE_SHOT_A), PARK_DEADLINE);
 
             step = "SHOOT PRELOAD";
             shoot(false);
 
             step = "GARDEN";
-            drive(line(follower.pose(), AutoPoses.BLUE_GARDEN_START), PARK_DEADLINE);
+            drive(line(AutoPoses.BLUE_SHOT_A, AutoPoses.BLUE_GARDEN_START), PARK_DEADLINE);
             intakeOn();
-            drive(line(AutoPoses.BLUE_GARDEN_START, AutoPoses.BLUE_GARDEN_END)
-                    .with(Constants.foresightConfig.maxPathSpeed.at(0.30)), PARK_DEADLINE);
-            intakeOff();
+            drive(line(AutoPoses.BLUE_GARDEN_START, AutoPoses.BLUE_GARDEN_END).with(Constants.foresightConfig.maxPathSpeed.at(0.40)), PARK_DEADLINE);
+            drive(line(AutoPoses.BLUE_GARDEN_END, AutoPoses.BLUE_GARDEN_END1).with(Constants.foresightConfig.maxPathSpeed.at(0.4)), PARK_DEADLINE);
+            hold(.5);
 
             step = "RETURN TO SHOT A";
             driveThrough(PARK_DEADLINE, follower.pose(), AutoPoses.BLUE_FAR_SHOT_A_APPROACH, AutoPoses.BLUE_SHOT_A);
@@ -104,6 +108,13 @@ public class BlueAllianceFar extends LinearOpMode {
             stopShooter();
             limelight.stop();
             savePoseToBlackboard();
+        }
+    }
+
+    private void hold(double seconds) {
+        timer.reset();
+        while (opModeIsActive() && timer.seconds() < seconds) {
+            tick();
         }
     }
 
@@ -231,6 +242,7 @@ public class BlueAllianceFar extends LinearOpMode {
     private void savePoseToBlackboard() {
         Pose pose = follower.pose();
 
+        blackboard.put("isRed", false);
         blackboard.put("x", pose.x());
         blackboard.put("y", pose.y());
         blackboard.put("heading", Math.toDegrees(pose.heading()));

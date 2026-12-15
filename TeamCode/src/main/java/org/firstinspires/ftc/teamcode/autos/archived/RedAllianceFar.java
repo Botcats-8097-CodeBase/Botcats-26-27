@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.autos;
+package org.firstinspires.ftc.teamcode.autos.archived;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.follower.Follower;
@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 
 /** Shoots from A while the alliance partner works the opposite side of the Hive. */
+@com.qualcomm.robotcore.eventloop.opmode.Disabled
 @Autonomous(name = "RedAllianceFar", group = "Autonomous")
 public class RedAllianceFar extends LinearOpMode {
 
@@ -52,7 +53,7 @@ public class RedAllianceFar extends LinearOpMode {
     @Override
     public void runOpMode() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(AutoPoses.RED_SHOT_A);
+        follower.setPose(AutoPoses.START_POSE_FAR_RED);
         flywheel.init(hardwareMap, RobotConstants.pollenSpinnerName,
                 RobotConstants.pollenSpinnerDirection);
         blocker.init(hardwareMap);
@@ -64,6 +65,8 @@ public class RedAllianceFar extends LinearOpMode {
             waitForStart();
             autoTimer.reset();
             if (!opModeIsActive()) return;
+
+            drive(line(follower.pose(), AutoPoses.RED_SHOT_A), 2);
 
             step = "SHOOT PRELOAD";
             shoot(false);
@@ -231,6 +234,7 @@ public class RedAllianceFar extends LinearOpMode {
     private void savePoseToBlackboard() {
         Pose pose = follower.pose();
 
+        blackboard.put("isRed", true);
         blackboard.put("x", pose.x());
         blackboard.put("y", pose.y());
         blackboard.put("heading", Math.toDegrees(pose.heading()));

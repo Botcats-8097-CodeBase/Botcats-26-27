@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.autos;
+package org.firstinspires.ftc.teamcode.autos.archived;
 
 import com.pedropathing.api.Paths;
 
@@ -16,8 +16,9 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.autos.constants.AutoPoses;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "ParkRed", group = "Autonomous")
-public class ParkRed extends LinearOpMode {
+@com.qualcomm.robotcore.eventloop.opmode.Disabled
+@Autonomous(name = "ParkBlue", group = "Autonomous")
+public class ParkBlue extends LinearOpMode {
 
     private Follower follower;
 
@@ -32,7 +33,7 @@ public class ParkRed extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(AutoPoses.PARK_RED_START);
+        follower.setPose(AutoPoses.PARK_BLUE_START);
         follower.update();
 
         waitForStart();
@@ -58,12 +59,13 @@ public class ParkRed extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.curve(AutoPoses.PARK_RED_START, AutoPoses.PARK_RED_CONTROL, AutoPoses.PARK_RED_END).linear(AutoPoses.PARK_RED_START, AutoPoses.PARK_RED_END);
+        return Paths.curve(AutoPoses.PARK_BLUE_START, AutoPoses.PARK_BLUE_CONTROL, AutoPoses.PARK_BLUE_END).linear(AutoPoses.PARK_BLUE_START, AutoPoses.PARK_BLUE_END);
     }
 
     private void savePoseToBlackboard() {
         Pose pose = follower.pose();
 
+        blackboard.put("isRed", false);
         blackboard.put("x", pose.x());
         blackboard.put("y", pose.y());
         blackboard.put("heading", Math.toDegrees(pose.heading()));

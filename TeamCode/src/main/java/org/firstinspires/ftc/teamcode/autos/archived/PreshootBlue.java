@@ -1,5 +1,5 @@
 
-package org.firstinspires.ftc.teamcode.autos;
+package org.firstinspires.ftc.teamcode.autos.archived;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -22,11 +22,21 @@ import org.firstinspires.ftc.teamcode.subcomponents.Intake;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 
-@Autonomous(name = "Preshoot Red", group = "Autonomous")
-public class PreshootRed extends LinearOpMode {
+@com.qualcomm.robotcore.eventloop.opmode.Disabled
+@Autonomous(name = "Preshoot Blue", group = "Autonomous")
+public class PreshootBlue extends LinearOpMode {
 
     private Follower follower;
 
+    //private final Pose garden =
+            //poseFactory.of()//Coord of garden, need 3 paths)
+    //private final Pose flower1 =
+            //poseFactory.of()//Coord of flower1//, need 2 paths)
+    //private final Pose Secondshoot =
+            //poseFactory.of(144 - 54.5, 144 - 136.5, 90);
+    // may need 3 paths
+    //Need to add limelight code to see the april tags before shooting
+    //Flower intake servo code
     // Shooter hardware
     private final VelocityMotor flywheel = new VelocityMotor(
             RobotConstants.tunedController,
@@ -62,11 +72,11 @@ public class PreshootRed extends LinearOpMode {
         Scheduler.reset();
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(AutoPoses.PRESHOOT_RED_START);
+        follower.setPose(AutoPoses.BLUE_SHOT_A);
 
         // Initialize PedroPathing
         follower = Constants.create(hardwareMap);
-        follower.setPose(AutoPoses.PRESHOOT_RED_START);
+        follower.setPose(AutoPoses.BLUE_SHOT_A);
 
         // Initialize shooter hardware
         flywheel.init(
@@ -202,19 +212,20 @@ public class PreshootRed extends LinearOpMode {
         flywheel.stop();
     }
 
-    // Parking path
+     //Parking path
     public Path path1() {
         return Paths.curve(
-                AutoPoses.PRESHOOT_RED_START,
-                AutoPoses.PRESHOOT_RED_CONTROL_1,
-                AutoPoses.PRESHOOT_RED_CONTROL_2,
-                AutoPoses.PRESHOOT_RED_END
+                AutoPoses.BLUE_SHOT_A,
+                AutoPoses.PRESHOOT_BLUE_CONTROL_1,
+                AutoPoses.PRESHOOT_BLUE_CONTROL_2,
+                AutoPoses.PRESHOOT_BLUE_END
         ).heading(Interpolator.constant(Math.toRadians(90)));
     }
 
     private void savePoseToBlackboard() {
         Pose pose = follower.pose();
 
+        blackboard.put("isRed", false);
         blackboard.put("x", pose.x());
         blackboard.put("y", pose.y());
         blackboard.put("heading", Math.toDegrees(pose.heading()));

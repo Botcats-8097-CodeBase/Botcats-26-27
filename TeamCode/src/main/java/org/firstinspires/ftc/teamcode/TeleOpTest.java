@@ -151,7 +151,7 @@ public class TeleOpTest extends OpMode {
         }
 
         //reset imu
-        if (gamepad1.y) {
+        if (gamepad1.yWasPressed() || gamepad2.yWasPressed()) {
             odometry.resetHeading(0);
 
             imu.resetYaw();
@@ -183,6 +183,7 @@ public class TeleOpTest extends OpMode {
 
         //set shooter
         shooter.toggleMode(gamepad1.backWasPressed());
+
 //        if (odometry.side()) {
 //            targVel = flywheelVelocity.getVelocity(limelight, targ2);
 //        } else {
@@ -231,6 +232,7 @@ public class TeleOpTest extends OpMode {
 
 
         shooter.setIntake(gamepad1.right_bumper, gamepad1.left_bumper);
+        shooter.setIntake(gamepad2.right_bumper, gamepad2.left_bumper);
         shooter.update();
 
 
@@ -293,9 +295,9 @@ public class TeleOpTest extends OpMode {
         pTelemetry.addData("heading", blackboard.get("heading"));
         pTelemetry.addData("turret heading", blackboard.get("yawPos"));
 
-        if (gamepad1.aWasPressed()) isRed = !isRed;
-        if (gamepad1.bWasPressed()) isClose = !isClose;
-        if (gamepad1.xWasPressed()) isBlackBoardPos = !isBlackBoardPos;
+        if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) isRed = !isRed;
+        if (gamepad1.bWasPressed() || gamepad2.bWasPressed()) isClose = !isClose;
+        if (gamepad1.xWasPressed() || gamepad2.xWasPressed()) isBlackBoardPos = !isBlackBoardPos;
 
         pTelemetry.update();
     }

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.autos;
+package org.firstinspires.ftc.teamcode.autos.archived;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.follower.Follower;
@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 
 /** Starts at shot B and waits for the partner to tip the Hive. */
+@com.qualcomm.robotcore.eventloop.opmode.Disabled
 @Autonomous(name = "BlueAllianceClose", group = "Autonomous")
 public class BlueAllianceClose extends LinearOpMode {
 
@@ -50,7 +51,7 @@ public class BlueAllianceClose extends LinearOpMode {
     @Override
     public void runOpMode() {
         follower = Constants.create(hardwareMap);
-        follower.setPose(AutoPoses.BLUE_SHOT_B);
+        follower.setPose(AutoPoses.Start_Pose_Close);
         flywheel.init(hardwareMap, RobotConstants.pollenSpinnerName,
                 RobotConstants.pollenSpinnerDirection);
         blocker.init(hardwareMap);
@@ -62,6 +63,7 @@ public class BlueAllianceClose extends LinearOpMode {
             waitForStart();
             autoTimer.reset();
             if (!opModeIsActive()) return;
+            drive(line(AutoPoses.Start_Pose_Close, AutoPoses.BLUE_SHOT_B), PARK_DEADLINE);
 
             step = "WAIT FOR SHOT B TAG";
             if (waitForTagAndShoot() && autoTimer.seconds() < FLOWER_START_DEADLINE) {
@@ -217,6 +219,7 @@ public class BlueAllianceClose extends LinearOpMode {
     private void savePoseToBlackboard() {
         Pose pose = follower.pose();
 
+        blackboard.put("isRed", false);
         blackboard.put("x", pose.x());
         blackboard.put("y", pose.y());
         blackboard.put("heading", Math.toDegrees(pose.heading()));
