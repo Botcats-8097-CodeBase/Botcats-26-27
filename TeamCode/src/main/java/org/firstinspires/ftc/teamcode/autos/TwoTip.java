@@ -31,22 +31,22 @@ public class TwoTip extends LinearOpMode {
                     actions.setAlliance(isRed);
                 }
 
-                tagA = isRed ? 32 : 43;
-                tagB = isRed ? 35 : 40;
-
                 telemetry.addLine("TWOTIPSSSSS");
                 telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
-                telemetry.addData("Tag A", tagA);
-                telemetry.addData("Tag B", tagB);
+                telemetry.addData("Tag A", isRed ? 32 : 43);
+                telemetry.addData("Tag B", isRed ? 35 : 40);
                 telemetry.addLine("A: Switch alliance");
                 telemetry.update();
 
                 idle();
             }
 
-            if (isStopRequested()) return;
+            if (opModeIsActive()) {
+                tagA = isRed ? 32 : 43;
+                tagB = isRed ? 35 : 40;
 
-            runAuto();
+                runAuto();
+            }
         }
         finally {
             actions.stop();

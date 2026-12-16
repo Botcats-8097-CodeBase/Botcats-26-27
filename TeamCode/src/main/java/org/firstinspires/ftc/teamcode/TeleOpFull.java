@@ -3,11 +3,8 @@ package org.firstinspires.ftc.teamcode;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -32,9 +29,6 @@ public class TeleOpFull extends OpMode {
 
     JoinedTelemetry pTelemetry = new JoinedTelemetry(telemetry, PanelsTelemetry.INSTANCE.getFtcTelemetry());
 
-    ElapsedTime et = new ElapsedTime();
-    Pose2D initPose = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
-
     Odometry odometry = new Odometry();
     Limelight limelight = new Limelight();
 
@@ -51,19 +45,8 @@ public class TeleOpFull extends OpMode {
 
     FlowerIntake flowerIntake = new FlowerIntake();
 
-    public IMU imu;
 
-    IMU.Parameters parameters = new IMU.Parameters(
-            new RevHubOrientationOnRobot(
-                    RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
-                    RevHubOrientationOnRobot.UsbFacingDirection.UP
-            )
-    );
-
-    double coefficient;
-
-    double intakeSpeed = 0;
-    double targVel = 2450;
+    double targVel;
 
     private static final double lockTolerance = 100;
     private boolean velocityLocked;
@@ -87,12 +70,10 @@ public class TeleOpFull extends OpMode {
 
     @Override
     public void start() {
-        super.start();
-        et.reset();
 
+        Pose2D initPose;
 
-
-        if (isBlackBoardPos && blackboard.get("x") != null && blackboard.get("y") != null && blackboard.get("heading") != null && blackboard.get("yawPos") != null) {
+        if (isBlackBoardPos && blackboard.get("x") != null && blackboard.get("y") != null && blackboard.get("heading") != null) {
             initPose = new Pose2D(
                     DistanceUnit.INCH,
                     (double) blackboard.get("x"),
@@ -106,7 +87,6 @@ public class TeleOpFull extends OpMode {
 
 
             } else {
-                //18/2,15.5/2,0
                 if (isClose) initPose = new Pose2D(DistanceUnit.INCH, 54.5, 7.5, AngleUnit.DEGREES, 90);
                 else initPose = new Pose2D(DistanceUnit.INCH, 60, 136.5, AngleUnit.DEGREES, 270);
             }
@@ -126,12 +106,7 @@ public class TeleOpFull extends OpMode {
         }
 
         //speed coef.
-        if (gamepad1.right_trigger_pressed) {
-            coefficient = 0.35;
-        }
-        else {
-            coefficient = 1;
-        }
+        double coefficient = gamepad1.right_trigger_pressed ? 0.35 : 1.0;
 
         //reset imu
         if (gamepad1.yWasPressed() || gamepad2.yWasPressed()) {
@@ -148,16 +123,20 @@ public class TeleOpFull extends OpMode {
         if (!fireHeld) {
             velocityLocked = false;
         }
+
         if (!velocityLocked) {
             velocityDistance = goalDistance;
             targVel = flywheelVelocity.getVelocity(velocityDistance);
+
+            if (fireHeld
+                    && shooter.getTargVel() > 0
+                    && Math.abs(shooter.getVelocity() - targVel) <= lockTolerance) {
+                velocityLocked = true;
+            }
         }
 
-        if (fireHeld && shooter.getTargVel() > 0 && Math.abs(shooter.getVelocity() - targVel) <= lockTolerance) {
-            velocityLocked = true;
-        }
+        shooter.control(targVel, fireHeld);
 
-        shooter.control(targVel, gamepad1.a);
         double rotation = gamepad1.right_stick_x;
 
         if (shooter.shouldAim()) {
@@ -182,7 +161,7 @@ public class TeleOpFull extends OpMode {
         odometry.updateControl(gamepad1.left_stick_x, gamepad1.left_stick_y, rotation, isRed, coefficient);
 
 
-        pTelemetry.addData("goalDist", shooter.goalDist(isRed));
+        pTelemetry.addData("goalDist", goalDistance);
         pTelemetry.addData("x", odometry.getPose().x());
         pTelemetry.addData("y", odometry.getPose().y());
         pTelemetry.addData("shooter mode", shooter.getMode());
@@ -192,11 +171,8 @@ public class TeleOpFull extends OpMode {
         pTelemetry.addData("targClose", targ1);
         pTelemetry.addData("targFar", targ2);
         pTelemetry.addData("tx", shooter.getTx(odometry.side()));
-        pTelemetry.addData("intakeSpeed", intakeSpeed);
         pTelemetry.addData("shooterPower", shooter.getAppliedPower());
         pTelemetry.addData("odometry Golf Dist", velocityDistance);
-//        pTelemetry.addData("DistanceClose", limelight.tagDistance(targ1));
-//        pTelemetry.addData("DistanceFar", limelight.tagDistance(targ2));
 
         pTelemetry.update();
     }
@@ -215,8 +191,7 @@ public class TeleOpFull extends OpMode {
         shooter.init(
                 hardwareMap,
                 RobotConstants.pollenSpinnerName,
-                RobotConstants.pollenSpinnerDirection,
-                targ1, targ2
+                RobotConstants.pollenSpinnerDirection
         );
         flowerIntake.init(hardwareMap);
     }
@@ -244,13 +219,16 @@ public class TeleOpFull extends OpMode {
             }
         }
 
+
         pTelemetry.addData("team", isRed ? "RED" : "BLUE");
         pTelemetry.addData("is close", isClose);
         pTelemetry.addData("is black board pos", isBlackBoardPos);
-        pTelemetry.addData("x", blackboard.get("x"));
-        pTelemetry.addData("y", blackboard.get("y"));
-        pTelemetry.addData("heading", blackboard.get("heading"));
-        pTelemetry.addData("turret heading", blackboard.get("yawPos"));
+
+        if (isBlackBoardPos) {
+            pTelemetry.addData("x", blackboard.get("x"));
+            pTelemetry.addData("y", blackboard.get("y"));
+            pTelemetry.addData("heading", blackboard.get("heading"));
+        }
 
         pTelemetry.update();
     }

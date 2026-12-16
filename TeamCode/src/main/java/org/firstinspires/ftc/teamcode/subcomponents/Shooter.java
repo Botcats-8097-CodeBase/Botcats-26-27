@@ -58,13 +58,11 @@ public class Shooter {
         this.limelight = limelight;
     }
 
-    public void init(HardwareMap hardwareMap, String name, DcMotorSimple.Direction direction, int targ1, int targ2) {
+    public void init(HardwareMap hardwareMap, String name, DcMotorSimple.Direction direction) {
         flywheel.init(hardwareMap, name, direction);
         blocker.init(hardwareMap);
         intake.init(hardwareMap);
         limelight.init(hardwareMap);
-        this.targ1 = targ1;
-        this.targ2 = targ2;
     }
 
     public void setTargets(int targ1, int targ2) {
@@ -73,8 +71,7 @@ public class Shooter {
     }
 
     public double goalDist(boolean isRed) {
-        if (isRed) return odometry.distanceTo(redGoal);
-        return odometry.distanceTo(blueGoal);
+        return odometry.distanceTo(isRed ? redGoal : blueGoal);
     }
 
     public void spinUp(double velocity) {
@@ -96,26 +93,13 @@ public class Shooter {
 
     public void setIntake(boolean button1, boolean button2) {
         intakeRequest = button1 || button2;
-        if (button1) {
-            direction = Direction.FORWARD;
-        }
-        else if (button2) {
-            direction = Direction.REVERSE;
-        }
-        else {
-            direction = Direction.FORWARD;
-        }
+        direction = !button1 && button2 ? Direction.REVERSE : Direction.FORWARD;
     }
 
     public void stop() {
-        targVel = 0;
+        stopFlywheel();
         fireRequest = false;
         intakeRequest = false;
-
-        blocker.setPosition(RobotConstants.BLOCKER_CLOSED);
-        intake.setIntakeMotor(0);
-        flywheel.stop();
-        state = State.IDLE;
     }
 
     public void stopFlywheel() {
@@ -149,10 +133,7 @@ public class Shooter {
     }
 
     public boolean shouldAim() {
-        return fireRequest &&
-                (state == State.SPINNING_UP ||
-                        state == State.READY ||
-                        state == State.FIRING);
+        return fireRequest && state != State.IDLE;
     }
 
     public void resetAim() {
@@ -160,14 +141,14 @@ public class Shooter {
     }
 
     public void update() {
+        flywheel.update();
+
+
         switch (state) {
             case IDLE:
-                flywheel.update();
                 break;
 
             case SPINNING_UP:
-                flywheel.update();
-
                 // && aimedAtTarg(odometry.side(), camError)
                 if (atTargVel()) {
                     state = State.READY;
@@ -175,8 +156,6 @@ public class Shooter {
                 break;
 
             case READY:
-                flywheel.update();
-
                 if (!atTargVel()) {
                     state = State.SPINNING_UP;
                 }
@@ -186,8 +165,6 @@ public class Shooter {
                 break;
 
             case FIRING:
-                flywheel.update();
-
                 if (!fireRequest) {
                     state = atTargVel() ? State.READY : State.SPINNING_UP;
                 }
@@ -206,12 +183,7 @@ public class Shooter {
 
     public void toggleMode(boolean wasPressed) {
         if (wasPressed) {
-            if (mode == Mode.READY_SHOOT) {
-                mode = Mode.HOLD_TO_SPIN;
-            }
-            else {
-                mode = Mode.READY_SHOOT;
-            }
+            mode = mode == Mode.READY_SHOOT ? Mode.HOLD_TO_SPIN : Mode.READY_SHOOT;
         }
     }
 
@@ -252,11 +224,6 @@ public class Shooter {
     }
 
     public double getTx(boolean closeOrFar) {
-        if (!closeOrFar) {
-            return limelight.limeScanPosX(targ1);
-        } else if (closeOrFar) {
-            return limelight.limeScanPosX(targ2);
-        }
-        return Double.NaN;
+        return limelight.limeScanPosX(closeOrFar ? targ2 : targ1);
     }
 }
