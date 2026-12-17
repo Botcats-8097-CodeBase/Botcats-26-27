@@ -18,7 +18,7 @@ public class RobotConstants {
     public static String pollenSpinnerName = "pollenSpinner";
     public static DcMotorSimple.Direction pollenSpinnerDirection = DcMotorSimple.Direction.FORWARD;
 
-    public static PIDFController tunedController = new PIDFController(0.1, 0, 0.000002, 0.000392, 0);
+    public static PIDFController tunedController = new PIDFController(0.008, 0, 0.000002, 0.000392, 0);
     public static double dataFilterValue = 0.3;
 
     public static PIDController turnToGoalController = new PIDController(0.045, 0, 0.0005, 0);
@@ -29,10 +29,11 @@ public class RobotConstants {
     public static DcMotorSimple.Direction intakeDirection = DcMotorSimple.Direction.REVERSE;
 
     public static String blockerName = "blockerName";
-    public static double BLOCKER_OPEN = 0.675;
-    public static double BLOCKER_CLOSED = 0.45;
+    public static double BLOCKER_OPEN = 0.5925;
+    public static double BLOCKER_CLOSED = 0.33;
 
-    public static String FlowerName = "flowerIntake";
-    public static double Flower_DOWN = .1;
-    public static double Flower_UP = .1;
+    public static String FlowerName1 = "flower1";
+    public static String FlowerName2 = "flower2";
+    public static double FLOWER_DOWN = .03;
+    public static double FLOWER_UP = .525;
 }

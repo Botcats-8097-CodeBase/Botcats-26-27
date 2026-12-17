@@ -1,11 +1,10 @@
 
-package org.firstinspires.ftc.teamcode.autos;
+package org.firstinspires.ftc.teamcode.autos.archived;
 
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.api.Paths;
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
@@ -16,30 +15,18 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.autos.constants.AutoPoses;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subcomponents.Blocker;
 import org.firstinspires.ftc.teamcode.subcomponents.Intake;
 import org.firstinspires.ftc.teamcode.utils.RobotConstants;
 import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 
+@com.qualcomm.robotcore.eventloop.opmode.Disabled
 @Autonomous(name = "Preshoot Blue", group = "Autonomous")
 public class PreshootBlue extends LinearOpMode {
 
     private Follower follower;
-
-    private final PoseFactory poseFactory = PoseFactory.degrees();
-
-    private final Pose start =
-            poseFactory.of(144 - 54.5, 144 - 7.5, -90);
-
-    private final Pose path1 =
-            poseFactory.of(144 - 12.1395, 144 - 95.6939 + 4, 0);
-
-    private final Pose path1Control1 =
-            poseFactory.of(144 - 2.5663, 144 - 14.9063, 0);
-
-    private final Pose path1Control2 =
-            poseFactory.of(144 - 32.5866, 144 - 85.8278, 0);
 
     //private final Pose garden =
             //poseFactory.of()//Coord of garden, need 3 paths)
@@ -85,11 +72,11 @@ public class PreshootBlue extends LinearOpMode {
         Scheduler.reset();
 
         follower = Constants.create(hardwareMap);
-        follower.setPose(start);
+        follower.setPose(AutoPoses.BLUE_SHOT_A);
 
         // Initialize PedroPathing
         follower = Constants.create(hardwareMap);
-        follower.setPose(start);
+        follower.setPose(AutoPoses.BLUE_SHOT_A);
 
         // Initialize shooter hardware
         flywheel.init(
@@ -228,25 +215,17 @@ public class PreshootBlue extends LinearOpMode {
      //Parking path
     public Path path1() {
         return Paths.curve(
-                start,
-                path1Control1,
-                path1Control2,
-                path1
+                AutoPoses.BLUE_SHOT_A,
+                AutoPoses.PRESHOOT_BLUE_CONTROL_1,
+                AutoPoses.PRESHOOT_BLUE_CONTROL_2,
+                AutoPoses.PRESHOOT_BLUE_END
         ).heading(Interpolator.constant(Math.toRadians(90)));
     }
-
-    public Path path1() {
-            return Paths.curve(
-                    start,
-                    path1Control1,
-                    path1Control2,
-                    path1
-            ).linear(start, path1);
-        }
 
     private void savePoseToBlackboard() {
         Pose pose = follower.pose();
 
+        blackboard.put("isRed", false);
         blackboard.put("x", pose.x());
         blackboard.put("y", pose.y());
         blackboard.put("heading", Math.toDegrees(pose.heading()));

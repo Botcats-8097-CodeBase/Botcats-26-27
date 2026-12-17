@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.subcomponents.Intake;
 
+@com.qualcomm.robotcore.eventloop.opmode.Disabled
 @TeleOp (name = "Intake Motor Test", group = "Testing")
 public class IntakeMotorTest extends OpMode {
     Intake intake = new Intake();

@@ -3,9 +3,7 @@ package org.firstinspires.ftc.teamcode.autos;
 import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
-import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
@@ -16,18 +14,13 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.autos.constants.AutoPoses;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
 public class AutoTest extends LinearOpMode {
 
     private Follower follower;
-
-    private final PoseFactory poseFactory = PoseFactory.degrees();
-
-    private final Pose start = poseFactory.of(30.8849, 8.182, 90);
-    private final Pose path1 = poseFactory.of(30.8849, 24.3524, 90);
-    private final Pose point2 = poseFactory.of(10.4198, 82.4364, 109.4092);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -41,7 +34,7 @@ public class AutoTest extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(start);
+        follower.setPose(AutoPoses.AUTO_TEST_START);
         follower.update();
 
         waitForStart();
@@ -65,10 +58,10 @@ public class AutoTest extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.line(start, path1).tangent();
+        return Paths.line(AutoPoses.AUTO_TEST_START, AutoPoses.AUTO_TEST_WAYPOINT).tangent();
     }
 
     public Path path2() {
-        return Paths.line(path1, point2).tangent();
+        return Paths.line(AutoPoses.AUTO_TEST_WAYPOINT, AutoPoses.AUTO_TEST_END).tangent();
     }
 }

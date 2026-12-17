@@ -12,32 +12,32 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class Odometry {
     private Follower follower;
+    private double offset;
 
     public void init(HardwareMap hardwareMap) {
         follower = Constants.create(hardwareMap);
     }
 
     public double getYaw() {
-        follower.update();
         return Math.toDegrees(follower.pose().heading());
     }
 
     public void resetHeading(double heading) {
+        follower.stop();
         follower.setHeading(heading);
+        follower.algorithm().reset();
+        follower.hold(follower.pose());
     }
 
     public double distanceTo(Pose pose) {
-        follower.update();
         return follower.pose().distance(pose);
     }
 
     public boolean side() {
-        follower.update();
         return follower.pose().y() > 72;
     }
 
     public Pose getPose() {
-        follower.update();
         return follower.pose();
     }
 
@@ -46,14 +46,16 @@ public class Odometry {
         follower.setHeading(pose.getHeading(AngleUnit.RADIANS));
     }
 
-    public void updateControl(double leftStickX, double leftStickY, double rightStickX) {
+    public void updateControl(double leftStickX, double leftStickY, double rightStickX, boolean isRed, double speedCoef) {
+        offset = isRed ? Math.PI : 0;
+
         ManualDrive.driveOrHold(
                 follower,
                 ManualDrive.fieldCentric(
-                        -leftStickY,
-                        leftStickX,
-                        rightStickX,
-                        follower.pose().heading()
+                        leftStickY * speedCoef,
+                        leftStickX * speedCoef,
+                        -rightStickX,
+                        follower.pose().heading() + offset
                 )
         );
 

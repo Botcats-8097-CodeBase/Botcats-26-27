@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.utils.Vector2D;
 
 import java.util.List;
 
+@com.qualcomm.robotcore.eventloop.opmode.Disabled
 @TeleOp (name = "Limelight Test", group = "testing")
 public class LimelightTest extends OpMode {
     List<LynxModule> allHubs;

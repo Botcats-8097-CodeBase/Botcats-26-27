@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.utils.VelocityMotor;
 
 import java.util.List;
 
-@Disabled
+@com.qualcomm.robotcore.eventloop.opmode.Disabled
 @TeleOp (name = "shooterTest", group = "Testing")
 public class ShooterTest extends LinearOpMode {
 
