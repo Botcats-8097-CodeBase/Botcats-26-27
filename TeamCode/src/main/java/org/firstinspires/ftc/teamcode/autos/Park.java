@@ -1,12 +1,13 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.autos.constants.AutoPoses;
 import org.firstinspires.ftc.teamcode.autos.utils.Actions;
 
-@TeleOp (name = "Park Auto", group = "Autonomous")
+@Autonomous(name = "Park Auto", group = "Autonomous")
 public class Park extends LinearOpMode {
     private final Actions actions = new Actions();
 
@@ -23,7 +24,7 @@ public class Park extends LinearOpMode {
                     actions.setAlliance(isRed);
                 }
 
-                telemetry.addLine("TWOTIPSSSSS");
+                telemetry.addLine("lets js park :(");
                 telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
                 telemetry.addLine("A: Switch alliance");
                 telemetry.update();

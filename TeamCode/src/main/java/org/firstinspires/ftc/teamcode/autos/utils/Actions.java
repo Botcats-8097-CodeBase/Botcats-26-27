@@ -35,6 +35,7 @@ public class Actions {
     private static final double FLOWER_INTAKE_TIME = 2.0;
 
     private final ElapsedTime timer = new ElapsedTime();
+    ElapsedTime autoTimer = new ElapsedTime();
 
     private final Limelight limelight = new Limelight();
     private final LimelightAim limelightAim = new LimelightAim();
@@ -52,6 +53,7 @@ public class Actions {
     private Follower follower;
 
     private boolean isRed;
+    private boolean isClose;
 
     private String step = "INIT";
     private int aimedID = -1;
@@ -159,6 +161,30 @@ public class Actions {
 
         driveTo(retreat);
         flowerUp();
+    }
+
+    public void resetAutoTimer() {
+        autoTimer.reset();
+    }
+
+    public double getAutoTime() {
+        return autoTimer.seconds();
+    }
+
+    public boolean before(double deadline) {
+        return opMode.opModeIsActive() && autoTimer.seconds() < deadline;
+    }
+
+    public boolean waitForAlliance(int tagId, double timeout, double deadline) {
+        ElapsedTime wait = new ElapsedTime();
+        while (before(deadline) && wait.seconds() < timeout) {
+            if (waitForTag(tagId)) {
+                return true;
+            }
+
+            opMode.idle();
+        }
+        return false;
     }
 
     public boolean waitForTag(int tagId) {
@@ -313,6 +339,10 @@ public class Actions {
         this.isRed = isRed;
     }
 
+    public void setSide(boolean isClose) {
+        this.isClose = isClose;
+    }
+
     public void savePoseToBlackboard() {
 
         Pose pose = follower.pose();
@@ -342,6 +372,10 @@ public class Actions {
 
     public Pose getPose() {
         return follower.pose();
+    }
+
+    public void setPose(Pose pose) {
+        follower.setPose(pose);
     }
 
     public Follower getFollower() {

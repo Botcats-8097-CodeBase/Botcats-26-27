@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.autos;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -7,7 +8,7 @@ import org.firstinspires.ftc.teamcode.autos.constants.AutoPoses;
 import org.firstinspires.ftc.teamcode.autos.utils.Actions;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@TeleOp (name = "Two Tip Auto", group = "Autonomous")
+@Autonomous(name = "Two Tip Auto", group = "Autonomous")
 public class TwoTip extends LinearOpMode {
     private final Actions actions = new Actions();
 
